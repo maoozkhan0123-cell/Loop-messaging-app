@@ -5,7 +5,9 @@ import {
   Smile, Paperclip, Send, Bold, Italic, Strikethrough, Code,
   Link2, List, ListOrdered, Quote, AtSign, Mic, MicOff, Plus, X, FileText, Clock,
 } from 'lucide-react'
-import EmojiPicker, { EmojiClickData } from 'emoji-picker-react'
+import dynamic from 'next/dynamic'
+import type { EmojiClickData } from 'emoji-picker-react'
+const EmojiPicker = dynamic(() => import('emoji-picker-react'), { ssr: false })
 import { useTypingIndicator } from '@/hooks/useTypingIndicator'
 import { useProfile } from '@/hooks/useProfile'
 import { createClient } from '@/lib/supabase/client'

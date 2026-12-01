@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useChannels, useCreateChannel, useCreateDM } from '@/hooks/useChannels'
 import { useAllProfiles } from '@/hooks/useProfiles'
 import { useProfile } from '@/hooks/useProfile'
+import { useConversationPrefetch } from '@/hooks/useConversationPrefetch'
 import { Avatar } from '@/components/ui/Avatar'
 import { cn } from '@/lib/utils'
 import { useMobileNav } from '@/components/AppShell'
@@ -18,6 +19,7 @@ const TEXT_MUTED = 'rgba(255,255,255,0.50)'
 
 export function Sidebar() {
   const router = useRouter()
+  const prefetchConversation = useConversationPrefetch()
   const pathname = usePathname()
 
   const { data: channels, isLoading, error: channelsError, refetch: refetchChannels } = useChannels()
@@ -105,10 +107,11 @@ export function Sidebar() {
     if (startingDM) return
     setActionError(null)
     const existing = dmMap.get(userId)
-    if (existing) { closeMobileMenu(); router.push(`/dm/${existing.channelId}`); return }
+    if (existing) { prefetchConversation(`/dm/${existing.channelId}`); closeMobileMenu(); router.push(`/dm/${existing.channelId}`); return }
     setStartingDM(userId)
     try {
       const id = await createDM.mutateAsync(userId)
+      prefetchConversation(`/dm/${id}`)
       closeMobileMenu()
       router.push(`/dm/${id}`)
     } catch (error) {
@@ -202,6 +205,8 @@ export function Sidebar() {
                       key={user.id}
                       type="button"
                       onClick={() => { setSidebarSearch(''); void handleOpenDM(user.id) }}
+                      onMouseEnter={() => { const dm = dmMap.get(user.id); if (dm) prefetchConversation(`/dm/${dm.channelId}`) }}
+                      onFocus={() => { const dm = dmMap.get(user.id); if (dm) prefetchConversation(`/dm/${dm.channelId}`) }}
                       disabled={startingDM !== null}
                       className={cn(
                         'flex items-center gap-2.5 w-[calc(100%-16px)] mx-2 px-2.5 h-9 text-sm transition-colors text-left rounded-lg',
@@ -318,6 +323,8 @@ export function Sidebar() {
                       key={user.id}
                       type="button"
                       onClick={() => void handleOpenDM(user.id)}
+                      onMouseEnter={() => { const dm = dmMap.get(user.id); if (dm) prefetchConversation(`/dm/${dm.channelId}`) }}
+                      onFocus={() => { const dm = dmMap.get(user.id); if (dm) prefetchConversation(`/dm/${dm.channelId}`) }}
                       disabled={startingDM !== null}
                       className={cn(
                         'flex items-center gap-2.5 w-[calc(100%-16px)] mx-2 px-2.5 h-9 text-sm transition-colors text-left rounded-lg',
@@ -410,10 +417,13 @@ function SidebarSection({
 
 function NavLink({ href, isActive, children }: { href: string; isActive: boolean; children: React.ReactNode }) {
   const { closeMobileMenu } = useMobileNav()
+  const prefetchConversation = useConversationPrefetch()
   return (
     <Link
       href={href}
       onClick={closeMobileMenu}
+      onMouseEnter={() => prefetchConversation(href)}
+      onFocus={() => prefetchConversation(href)}
       className={cn(
         'flex items-center gap-2.5 h-9 px-2.5 mx-2 text-[13px] rounded-lg transition-colors',
         isActive ? 'bg-[#289ED8]/35 text-white font-semibold' : 'hover:bg-white/10 font-normal'

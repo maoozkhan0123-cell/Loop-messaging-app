@@ -1,6 +1,6 @@
 'use client'
 
-import { useInfiniteQuery, useMutation, useQueryClient, InfiniteData } from '@tanstack/react-query'
+import { infiniteQueryOptions, useInfiniteQuery, useMutation, useQueryClient, InfiniteData } from '@tanstack/react-query'
 import { createClient } from '@/lib/supabase/client'
 import { useEffect } from 'react'
 import type { Message, Reaction, Attachment, Profile } from '@/types/database'
@@ -128,12 +128,9 @@ export async function fetchProfile(supabase: ReturnType<typeof createClient>, us
 
 // ─── Main hook ────────────────────────────────────────────────────────────────
 
-export function useMessages(channelId: string, parentId?: string, currentUserId?: string) {
+export function messageQueryOptions(channelId: string, parentId?: string) {
   const supabase = createClient()
-  const queryClient = useQueryClient()
-  void currentUserId
-
-  const query = useInfiniteQuery({
+  return infiniteQueryOptions({
     queryKey: ['messages', channelId, parentId ?? null],
     queryFn: async ({ pageParam }: { pageParam: string | null }) => {
       let q = supabase
@@ -151,28 +148,23 @@ export function useMessages(channelId: string, parentId?: string, currentUserId?
       if (error) throw new Error(error.message)
       const rawMessages = (data ?? []) as Message[]
 
-      // Batch profile fetch — one query for all unique user IDs (O(1) vs O(n))
-      const userIds = [...new Set(rawMessages.map((m) => m.user_id).filter(Boolean))] as string[]
-      if (userIds.length > 0) {
-        const { data: profiles } = await supabase.from('profiles').select('*').in('id', userIds)
-        for (const p of profiles ?? []) profileCache.set(p.id, p as Profile)
+      const userIds = [...new Set(rawMessages.map((m) => m.user_id).filter((id): id is string => Boolean(id) && !profileCache.has(id!)))]
+      const ids = rawMessages.map((m) => m.id)
+      // Profile hydration and reply counts are independent; do not serialize them.
+      const [profilesResult, repliesResult] = await Promise.all([
+        userIds.length ? supabase.from('profiles').select('*').in('id', userIds) : Promise.resolve({ data: [] }),
+        !parentId && ids.length ? supabase.from('messages').select('parent_id').in('parent_id', ids).is('deleted_at', null) : Promise.resolve({ data: [] }),
+      ])
+      for (const profile of profilesResult.data ?? []) profileCache.set(profile.id, profile as Profile)
+      const countMap = new Map<string, number>()
+      for (const reply of repliesResult.data ?? []) {
+        if (reply.parent_id) countMap.set(reply.parent_id, (countMap.get(reply.parent_id) ?? 0) + 1)
       }
-
-      const messages = rawMessages
-        .map((m) => ({ ...m, profiles: profileCache.get(m.user_id ?? '') ?? undefined }))
-        .reverse()
-
-      // Batch reply counts — one query for all root messages (O(1) vs O(n))
-      if (!parentId && messages.length > 0) {
-        const ids = messages.map((m) => m.id)
-        const { data: replies } = await supabase
-          .from('messages').select('parent_id').in('parent_id', ids).is('deleted_at', null)
-        const countMap = new Map<string, number>()
-        for (const r of replies ?? []) {
-          if (r.parent_id) countMap.set(r.parent_id, (countMap.get(r.parent_id) ?? 0) + 1)
-        }
-        return messages.map((msg) => ({ ...msg, reply_count: countMap.get(msg.id) ?? 0 }))
-      }
+      const messages = rawMessages.map((message) => ({
+        ...message,
+        profiles: profileCache.get(message.user_id ?? '') ?? undefined,
+        ...(!parentId ? { reply_count: countMap.get(message.id) ?? 0 } : {}),
+      })).reverse()
 
       return messages
     },
@@ -184,8 +176,18 @@ export function useMessages(channelId: string, parentId?: string, currentUserId?
     staleTime: 30_000,
   })
 
+}
+
+export function useMessages(channelId: string, parentId?: string, currentUserId?: string) {
+  const supabase = createClient()
+  const queryClient = useQueryClient()
+  void currentUserId
+
+  const query = useInfiniteQuery(messageQueryOptions(channelId, parentId))
+
   useEffect(() => {
     const qc = queryClient
+    let hasSubscribed = false
 
     const channel = supabase
       .channel(`messages:${channelId}:${parentId ?? 'root'}`)
@@ -222,7 +224,10 @@ export function useMessages(channelId: string, parentId?: string, currentUserId?
       .subscribe((status: string) => {
         // Rejoining must fill any gap while realtime was disconnected, even if
         // the user kept this tab focused. Supabase manages channel retries.
-        if (status === 'SUBSCRIBED') void qc.invalidateQueries({ queryKey: ['messages', channelId, parentId ?? null], exact: true })
+        if (status === 'SUBSCRIBED') {
+          if (hasSubscribed) void qc.invalidateQueries({ queryKey: ['messages', channelId, parentId ?? null], exact: true })
+          hasSubscribed = true
+        }
       })
 
     return () => { supabase.removeChannel(channel) }

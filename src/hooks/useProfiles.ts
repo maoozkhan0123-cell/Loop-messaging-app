@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { createClient } from '@/lib/supabase/client'
+import { profileCache } from '@/hooks/useMessages'
 import type { Profile } from '@/types/database'
 
 export function useAllProfiles() {
@@ -21,6 +22,7 @@ export function useAllProfiles() {
         .order('display_name', { ascending: true })
 
       if (error) throw new Error(error.message)
+      for (const profile of data ?? []) profileCache.set(profile.id, profile as Profile)
       return (data ?? []) as Profile[]
     },
     staleTime: 60 * 1000,

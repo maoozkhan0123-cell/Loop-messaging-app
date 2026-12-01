@@ -4,7 +4,8 @@ import type { ReactNode } from 'react'
 import type { ChannelWithMember, Profile } from '@/types/database'
 import { Sidebar } from './Sidebar'
 
-const mocks = vi.hoisted(() => ({ channels: [] as ChannelWithMember[], createDM: vi.fn(), createChannel: vi.fn(), push: vi.fn(), closeMobileMenu: vi.fn() }))
+const mocks = vi.hoisted(() => ({ channels: [] as ChannelWithMember[], createDM: vi.fn(), createChannel: vi.fn(), push: vi.fn(), prefetch: vi.fn(), closeMobileMenu: vi.fn() }))
+vi.mock('@/hooks/useConversationPrefetch', () => ({ useConversationPrefetch: () => mocks.prefetch }))
 const teammate = { id: 'teammate', display_name: 'Sara Ali', email: 'sara@bytechsol.com', avatar_url: null, status: 'online' } as Profile
 const profiles = [teammate]
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: mocks.push }), usePathname: () => '/dm/existing-dm' }))
@@ -21,6 +22,17 @@ beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); mocks.channels = []
 afterEach(cleanup)
 
 describe('Sidebar actions', () => {
+  it('preloads an existing conversation on hover and keyboard focus without creating a new DM', () => {
+    mocks.channels = [{ id: 'existing-dm', type: 'dm', other_member: teammate } as ChannelWithMember]
+    render(<Sidebar />)
+    const person = screen.getByRole('button', { name: /Sara Ali/ })
+    fireEvent.mouseEnter(person)
+    fireEvent.focus(person)
+    expect(mocks.prefetch).toHaveBeenCalledWith('/dm/existing-dm')
+    expect(mocks.createDM).not.toHaveBeenCalled()
+    expect(mocks.push).not.toHaveBeenCalled()
+  })
+
   it('closes the mobile menu even when opening the current direct message', () => {
     mocks.channels = [{ id: 'existing-dm', type: 'dm', other_member: teammate } as ChannelWithMember]
     render(<Sidebar />)
