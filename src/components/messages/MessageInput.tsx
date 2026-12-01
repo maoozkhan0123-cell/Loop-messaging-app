@@ -51,10 +51,17 @@ interface MessageInputProps {
   onFileDrop?: (files: File[]) => void // kept for backward compat
 }
 
-export function MessageInput({ channelId, parentId, placeholder }: MessageInputProps) {
-  const [body, setBody] = useState('')
+export function MessageInput(props: MessageInputProps) {
+  return <MessageComposer key={`${props.channelId}:${props.parentId ?? 'root'}`} {...props} />
+}
+
+function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps) {
+  const draftKey = `bysync.draft.${channelId}.${parentId ?? 'root'}`
+  const [body, setBody] = useState(() => {
+    try { return sessionStorage.getItem(draftKey) ?? '' } catch { return '' }
+  })
   const [pendingFiles, setPendingFiles] = useState<File[]>([])
-  const [pendingPreviews, setPendingPreviews] = useState<string[]>([])
+  const [pendingPreviews, setPendingPreviews] = useState<Map<File, string>>(new Map())
   const [uploadingSet, setUploadingSet] = useState<Set<File>>(new Set())
   const [showEmoji, setShowEmoji] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
@@ -77,6 +84,8 @@ export function MessageInput({ channelId, parentId, placeholder }: MessageInputP
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<Blob[]>([])
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const sendingRef = useRef(false)
+  const previewUrlsRef = useRef(new Set<string>())
 
   // Pre-upload tracking — files are uploaded the moment they're attached,
   // so by the time the user clicks Send the bytes are already in Supabase Storage.
@@ -102,7 +111,6 @@ export function MessageInput({ channelId, parentId, placeholder }: MessageInputP
   const supabase = createClient()
   const queryClient = useQueryClient()
   const { preferences } = usePreferences()
-  const draftKey = `bysync.draft.${channelId}.${parentId ?? 'root'}`
 
   /** Replaces the whole message (draft restore, clear after send, failed send). */
   const replaceBody = useCallback((markdown: string) => {
@@ -124,12 +132,13 @@ export function MessageInput({ channelId, parentId, placeholder }: MessageInputP
 
   // Cleanup on unmount
   useEffect(() => {
+    const previewUrls = previewUrlsRef.current
     return () => {
       if (timerRef.current) clearInterval(timerRef.current)
       mediaRecorderRef.current?.stop()
-      pendingPreviews.forEach(URL.revokeObjectURL)
+      previewUrls.forEach((url) => URL.revokeObjectURL(url))
     }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [])
 
   // Close emoji picker on outside click
   useEffect(() => {
@@ -146,6 +155,33 @@ export function MessageInput({ channelId, parentId, placeholder }: MessageInputP
   // Files are uploaded to Supabase Storage the MOMENT they are attached.
   // By the time the user clicks Send, upload is done (or close to done).
   // Send only needs to write the tiny DB record — images appear in milliseconds.
+  const uploadFile = useCallback((file: File): Promise<string | null> => {
+    const uploadedKey = uploadedKeysRef.current.get(file)
+    if (uploadedKey) return Promise.resolve(uploadedKey)
+    const existing = uploadPromisesRef.current.get(file)
+    if (existing && uploadedKey !== null) return existing
+    if (!profile?.id) return Promise.resolve(null)
+
+    const safeExt = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase().replace(/[^a-z0-9]/g, '') : 'bin'
+    const objectKey = `${profile.id}/${channelId}/${crypto.randomUUID()}.${safeExt}`
+    setUploadingSet((prev) => new Set(prev).add(file))
+    const promise = (async () => {
+      try {
+        const { error: uploadError } = await supabase.storage.from('attachments').upload(objectKey, file, { upsert: false })
+        const key = uploadError ? null : objectKey
+        uploadedKeysRef.current.set(file, key)
+        return key
+      } catch {
+        uploadedKeysRef.current.set(file, null)
+        return null
+      } finally {
+        setUploadingSet((prev) => { const next = new Set(prev); next.delete(file); return next })
+      }
+    })()
+    uploadPromisesRef.current.set(file, promise)
+    return promise
+  }, [supabase, profile?.id, channelId])
+
   const addFiles = useCallback((newFiles: File[]) => {
     if (!profile?.id) {
       setError('Your session is not ready. Please refresh and try again.')
@@ -160,73 +196,73 @@ export function MessageInput({ channelId, parentId, placeholder }: MessageInputP
       valid.push(f)
     }
 
-    if (rejected.length > 0) setError(rejected.join('\n'))
+    setError(rejected.length > 0 ? rejected.join('\n') : null)
     if (valid.length === 0) return
 
     setPendingFiles((prev) => [...prev, ...valid])
-    setPendingPreviews((prev) => [
-      ...prev,
-      ...valid.map((f) => (f.type.startsWith('image/') ? URL.createObjectURL(f) : '')),
-    ])
-
-    // Start uploading each file immediately — fire-and-forget, track progress
-    setUploadingSet((prev) => { const s = new Set(prev); valid.forEach((f) => s.add(f)); return s })
-
+    const previews = valid.filter((file) => file.type.startsWith('image/')).map((file) => {
+      const preview = URL.createObjectURL(file)
+      previewUrlsRef.current.add(preview)
+      return [file, preview] as const
+    })
+    setPendingPreviews((prev) => new Map([...prev, ...previews]))
     for (const file of valid) {
-      const safeExt = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase().replace(/[^a-z0-9]/g, '') : 'bin'
-      const objectKey = `${profile.id}/${channelId}/${crypto.randomUUID()}.${safeExt}`
-      const promise = supabase.storage
-        .from('attachments')
-        .upload(objectKey, file, { upsert: false })
-        .then(({ error: upErr }: { error: Error | null }) => {
-          const key = upErr ? null : objectKey
-          uploadedKeysRef.current.set(file, key)
-          setUploadingSet((prev) => { const s = new Set(prev); s.delete(file); return s })
-          return key
-        })
-      uploadPromisesRef.current.set(file, promise)
+      void uploadFile(file)
     }
-  }, [supabase, profile?.id, channelId])
+    // Native file pickers return focus to the attachment button. Restore the
+    // composer after the picker closes so Enter sends files without a mouse click.
+    requestAnimationFrame(() => editorRef.current?.focus({ preventScroll: true }))
+  }, [profile?.id, uploadFile])
 
   const removeFile = (idx: number) => {
+    if (sendingRef.current) return
     const file = pendingFiles[idx]
-    const preview = pendingPreviews[idx]
-    if (preview) URL.revokeObjectURL(preview)
+    const preview = pendingPreviews.get(file)
+    if (preview) { URL.revokeObjectURL(preview); previewUrlsRef.current.delete(preview) }
     setPendingFiles((prev) => prev.filter((_, i) => i !== idx))
-    setPendingPreviews((prev) => prev.filter((_, i) => i !== idx))
+    setPendingPreviews((prev) => { const next = new Map(prev); next.delete(file); return next })
     setUploadingSet((prev) => { const s = new Set(prev); s.delete(file); return s })
     const pendingUpload = uploadPromisesRef.current.get(file)
     if (pendingUpload) {
       void pendingUpload.then((objectKey) => {
         if (objectKey) void supabase.storage.from('attachments').remove([objectKey])
+        uploadedKeysRef.current.delete(file)
+        uploadPromisesRef.current.delete(file)
       })
     }
     uploadedKeysRef.current.delete(file)
     uploadPromisesRef.current.delete(file)
+    editorRef.current?.focus({ preventScroll: true })
   }
 
   // ── Send ───────────────────────────────────────────────────────────────────
   const handleSend = useCallback(async () => {
     const trimmed = body.trim()
-    if ((!trimmed && pendingFiles.length === 0) || isSending) return
+    if ((!trimmed && pendingFiles.length === 0) || sendingRef.current || isSending) return
     if (trimmed.length > MAX_MESSAGE_LENGTH) {
       setError(`Message too long (${trimmed.length.toLocaleString()} / ${MAX_MESSAGE_LENGTH.toLocaleString()} characters)`)
       return
     }
 
     setError(null)
+    sendingRef.current = true
     setIsSending(true)
     const savedBody = trimmed
     const savedFiles = [...pendingFiles]
-
-    // Clear input immediately
-    replaceBody('')
-    try { sessionStorage.removeItem(draftKey) } catch {}
-    setPendingFiles([])
-    setUploadingSet(new Set())
-    setPendingPreviews((prev) => { prev.forEach(URL.revokeObjectURL); return [] })
+    const sentFiles = new Set<File>()
 
     try {
+      // Keep the draft until uploads and message creation succeed. A failed
+      // upload must not create a blank message or discard the selected files.
+      const objectKeys = new Map<File, string>()
+      const uploadErrors = savedFiles.length ? (await Promise.all(savedFiles.map(async (file) => {
+        const key = await uploadFile(file)
+        if (!key) return `${file.name}: upload failed`
+        objectKeys.set(file, key)
+        return null
+      }))).filter(Boolean) : []
+      if (uploadErrors.length) throw new Error(`Files could not be sent. Please retry:\n${uploadErrors.join('\n')}`)
+
       // Step 1: Create message text — fast (~100ms)
       const { data: messageId, error: msgErr } = await supabase.rpc('send_message', {
         p_channel_id: channelId,
@@ -235,6 +271,7 @@ export function MessageInput({ channelId, parentId, placeholder }: MessageInputP
       })
       if (msgErr) throw new Error(msgErr.message)
       if (!messageId) throw new Error('No message ID returned')
+      if (editorRef.current && htmlToMarkdown(editorRef.current) === body) replaceBody('')
 
       // Step 2: Optimistic insert — message text appears instantly for sender
       const optimisticMsg: Message = {
@@ -255,20 +292,14 @@ export function MessageInput({ channelId, parentId, placeholder }: MessageInputP
       if (parentId) bumpThreadReplyCount(queryClient, channelId, parentId, optimisticMsg.id)
 
       // Step 3: Insert attachment records.
-      // Files were already uploaded to Supabase Storage when attached (pre-upload).
-      // We just need to write the tiny DB record — no upload wait here.
+      // Retain failed attachments so they can be retried without sending the
+      // message text again. Successful files are removed from the composer.
       if (savedFiles.length > 0) {
         const { data: { user } } = await supabase.auth.getUser()
 
         const attachmentErrors = (await Promise.all(savedFiles.map(async (file) => {
           try {
-            // If pre-upload finished: objectKey is ready. If still in progress: await it.
-            let objectKey = uploadedKeysRef.current.get(file) ?? undefined
-            if (objectKey === undefined) {
-              const promise = uploadPromisesRef.current.get(file)
-              objectKey = (promise ? await promise : null) ?? undefined
-            }
-            if (!objectKey) return `${file.name}: upload failed`
+            const objectKey = objectKeys.get(file)!
 
             const { error: attachmentError } = await supabase.from('attachments').insert({
               message_id: messageId as string,
@@ -279,31 +310,38 @@ export function MessageInput({ channelId, parentId, placeholder }: MessageInputP
               size_bytes: file.size,
             })
             if (attachmentError) {
-              await supabase.storage.from('attachments').remove([objectKey])
               return `${file.name}: ${attachmentError.message}`
             }
+            sentFiles.add(file)
             return null
             // Realtime INSERT on attachments → appendAttachment → image appears in chat
           } catch (fileError) {
             return `${file.name}: ${fileError instanceof Error ? fileError.message : 'upload failed'}`
           }
         }))).filter(Boolean)
-        if (attachmentErrors.length) setError(`Message sent, but some files failed:\n${attachmentErrors.join('\n')}`)
+        if (attachmentErrors.length) setError(`Message sent, but some files failed. Please retry the remaining files:\n${attachmentErrors.join('\n')}`)
         void queryClient.invalidateQueries({ queryKey: ['my-files'] })
         void queryClient.invalidateQueries({ queryKey: ['channel-files', channelId] })
       }
     } catch (err) {
-      replaceBody(savedBody)
       setError(err instanceof Error ? err.message : 'Failed to send')
     } finally {
-      setIsSending(false)
-      // Clean up pre-upload tracking for sent files
-      savedFiles.forEach((f) => {
-        uploadedKeysRef.current.delete(f)
-        uploadPromisesRef.current.delete(f)
+      setPendingFiles((prev) => prev.filter((file) => !sentFiles.has(file)))
+      setPendingPreviews((prev) => {
+        const next = new Map(prev)
+        sentFiles.forEach((file) => next.delete(file))
+        return next
       })
+      sentFiles.forEach((file) => {
+        const preview = pendingPreviews.get(file)
+        if (preview) { URL.revokeObjectURL(preview); previewUrlsRef.current.delete(preview) }
+        uploadedKeysRef.current.delete(file)
+        uploadPromisesRef.current.delete(file)
+      })
+      sendingRef.current = false
+      setIsSending(false)
     }
-  }, [body, pendingFiles, channelId, parentId, isSending, supabase, profile, queryClient, draftKey, replaceBody])
+  }, [body, pendingFiles, pendingPreviews, channelId, parentId, isSending, supabase, profile, queryClient, uploadFile, replaceBody])
 
   const handleSchedule = async () => {
     const trimmed = body.trim()
@@ -326,14 +364,17 @@ export function MessageInput({ channelId, parentId, placeholder }: MessageInputP
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.nativeEvent.isComposing) return
+    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return
     if (mention && mentionMatches.length) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const step = e.key === 'ArrowDown' ? 1 : -1; setMention({ ...mention, index: (mention.index + step + mentionMatches.length) % mentionMatches.length }); return }
       if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); pickMention(mentionMatches[mention.index]?.display_name ?? mentionMatches[0].display_name); return }
       if (e.key === 'Escape') { e.preventDefault(); setMention(null); return }
     }
-    if (e.key === 'Enter' && !e.shiftKey && preferences.enterToSend) { e.preventDefault(); void handleSend() }
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !preferences.enterToSend) { e.preventDefault(); void handleSend() }
+    if (e.key === 'Enter' && !e.shiftKey && (preferences.enterToSend || e.ctrlKey || e.metaKey)) {
+      e.preventDefault()
+      if (!e.repeat) void handleSend()
+      return
+    }
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'x') { e.preventDefault(); format('strikeThrough') }
   }
 
@@ -562,7 +603,7 @@ export function MessageInput({ channelId, parentId, placeholder }: MessageInputP
           ))}
         </div>
       )}
-      {error && <p className="text-xs text-red-500 mb-1 px-1 whitespace-pre-wrap">{error}</p>}
+      {error && <p role="alert" className="text-xs text-red-500 mb-1 px-1 whitespace-pre-wrap">{error}</p>}
       {nearLimit && !error && (
         <p className={cn('text-xs mb-1 px-1 text-right', overLimit ? 'text-red-500' : 'text-[#9CA3AF]')}>
           {bodyLen.toLocaleString()} / {MAX_MESSAGE_LENGTH.toLocaleString()}
@@ -615,7 +656,7 @@ export function MessageInput({ channelId, parentId, placeholder }: MessageInputP
         {pendingFiles.length > 0 && (
           <div className="flex flex-wrap gap-2 px-3 pt-2.5">
             {pendingFiles.map((file, idx) => {
-              const preview = pendingPreviews[idx]
+              const preview = pendingPreviews.get(file)
               const isImg = isImageMime(file.type)
               return (
                 <div key={idx} className="relative group/preview">
@@ -649,8 +690,10 @@ export function MessageInput({ channelId, parentId, placeholder }: MessageInputP
                   {/* Remove button */}
                   <button
                     type="button"
+                    aria-label={`Remove ${file.name}`}
+                    disabled={isSending}
                     onClick={() => removeFile(idx)}
-                    className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#374151] text-white flex items-center justify-center opacity-0 group-hover/preview:opacity-100 transition-opacity shadow"
+                    className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#374151] text-white flex items-center justify-center opacity-0 group-hover/preview:opacity-100 focus-visible:opacity-100 transition-opacity shadow disabled:cursor-not-allowed"
                   >
                     <X size={10} />
                   </button>
