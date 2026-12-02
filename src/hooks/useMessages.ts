@@ -188,6 +188,8 @@ export function useMessages(channelId: string, parentId?: string, currentUserId?
   useEffect(() => {
     const qc = queryClient
     let hasSubscribed = false
+    const messageKey = ['messages', channelId, parentId ?? null]
+    const hadCachedMessages = Boolean(qc.getQueryState(messageKey)?.dataUpdatedAt)
 
     const channel = supabase
       .channel(`messages:${channelId}:${parentId ?? 'root'}`)
@@ -225,7 +227,11 @@ export function useMessages(channelId: string, parentId?: string, currentUserId?
         // Rejoining must fill any gap while realtime was disconnected, even if
         // the user kept this tab focused. Supabase manages channel retries.
         if (status === 'SUBSCRIBED') {
-          if (hasSubscribed) void qc.invalidateQueries({ queryKey: ['messages', channelId, parentId ?? null], exact: true })
+          // Cached conversations may have missed edits while closed. Refresh
+          // them in the background, but do not restart an initial in-flight read.
+          if (hasSubscribed || (hadCachedMessages && !qc.isFetching({ queryKey: messageKey, exact: true }))) {
+            void qc.invalidateQueries({ queryKey: messageKey, exact: true })
+          }
           hasSubscribed = true
         }
       })

@@ -41,27 +41,30 @@ export async function updateSession(request: NextRequest) {
     },
   })
 
-  // Refresh session — handle invalid or expired refresh tokens gracefully
-  let user = null
+  // Verify the signature and expiry using Supabase's cached signing keys.
+  // Legacy symmetric tokens still use Supabase's server verification fallback.
+  let authenticated = false
   try {
-    const { data, error } = await supabase.auth.getUser()
-    if (!error) {
-      user = data.user
-    }
+    const { data, error } = await supabase.auth.getClaims()
+    authenticated = !error && typeof data?.claims.sub === 'string' && Boolean(data.claims.sub)
   } catch {
     // Invalid/expired refresh token — treat as unauthenticated
   }
 
-  if (!user && !isPublicAuthPage) {
-    const url = request.nextUrl.clone()
-    url.pathname = '/login'
-    return NextResponse.redirect(url)
+  const redirectWithCookies = (destination: string) => {
+    const redirectUrl = request.nextUrl.clone()
+    redirectUrl.pathname = destination
+    const response = NextResponse.redirect(redirectUrl)
+    supabaseResponse.cookies.getAll().forEach((cookie) => response.cookies.set(cookie))
+    return response
   }
 
-  if (user && isSignInPage) {
-    const url = request.nextUrl.clone()
-    url.pathname = '/'
-    return NextResponse.redirect(url)
+  if (!authenticated && !isPublicAuthPage) {
+    return redirectWithCookies('/login')
+  }
+
+  if (authenticated && isSignInPage) {
+    return redirectWithCookies('/')
   }
 
   return supabaseResponse

@@ -81,4 +81,17 @@ describe('conversation loading performance', () => {
     unmount()
     client.clear()
   })
+
+  it('resynchronizes cached conversations in the background when they are reopened', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    await client.prefetchInfiniteQuery(messageQueryOptions('channel-1'))
+    const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    const { result, unmount } = renderHook(() => useMessages('channel-1'), { wrapper })
+    expect(result.current.data?.pages[0][0].id).toBe('message-1')
+    expect(mocks.base).toHaveBeenCalledTimes(1)
+    await act(async () => mocks.status?.('SUBSCRIBED'))
+    await waitFor(() => expect(mocks.base).toHaveBeenCalledTimes(2))
+    unmount()
+    client.clear()
+  })
 })
