@@ -17,6 +17,7 @@ const EmojiPicker = dynamic(() => import('emoji-picker-react'), { ssr: false })
 import * as Tooltip from '@radix-ui/react-tooltip'
 import { usePreferences } from '@/hooks/usePreferences'
 import { useProfile } from '@/hooks/useProfile'
+import { ImagePreview } from './ImagePreview'
 
 // 5 quick reactions shown in the hover toolbar (WhatsApp / Slack style)
 const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢']
@@ -375,9 +376,12 @@ function ActionBtn({ label, onClick, children, danger, active }: { label: string
 
 function ImageAttachment({ url, attachment }: { url: string; attachment: Attachment }) {
   const [loaded, setLoaded] = useState(false)
+  const [failed, setFailed] = useState(false)
   return (
     <div className="rounded-xl overflow-hidden border border-[#E5E7EB] max-w-xs group/img relative">
-      {!loaded && (
+      <ImagePreview url={url} name={attachment.file_name}>
+      <button type="button" aria-label={`Preview ${attachment.file_name}`} title="Open image preview" className="block max-w-full cursor-zoom-in text-left focus-visible:outline-2 focus-visible:outline-[#3589FA]">
+      {!loaded && !failed && (
         <div className="w-64 h-40 bg-[#F3F4F6] animate-pulse rounded-xl" />
       )}
       {/* Attachment URLs are signed and short-lived. */}
@@ -385,13 +389,20 @@ function ImageAttachment({ url, attachment }: { url: string; attachment: Attachm
       <img
         src={url}
         alt={attachment.file_name}
+        loading="lazy"
+        decoding="async"
         onLoad={() => setLoaded(true)}
+        onError={() => { setFailed(true); setLoaded(true) }}
         className={cn('max-w-full object-contain transition-opacity duration-200', loaded ? 'opacity-100' : 'opacity-0 absolute inset-0')}
         style={{ maxHeight: 280 }}
       />
+      {failed && <span className="block p-4 text-sm text-[#6B7280]">Open image preview</span>}
+      </button>
+      </ImagePreview>
       <a
         href={url} download={attachment.file_name}
-        className="absolute top-1.5 right-1.5 w-7 h-7 flex items-center justify-center rounded-lg bg-black/50 text-white opacity-0 group-hover/img:opacity-100 transition-opacity"
+        aria-label={`Download ${attachment.file_name}`}
+        className="absolute top-1.5 right-1.5 w-7 h-7 flex items-center justify-center rounded-lg bg-black/50 text-white opacity-0 group-hover/img:opacity-100 focus-visible:opacity-100 transition-opacity"
       >
         <Download size={13} />
       </a>
@@ -402,14 +413,18 @@ function ImageAttachment({ url, attachment }: { url: string; attachment: Attachm
 function AttachmentCard({ attachment, showInlineImages, showPreview }: { attachment: Attachment; showInlineImages: boolean; showPreview: boolean }) {
   const isImage = isImageMime(attachment.mime_type)
   const isAudio = attachment.mime_type?.startsWith('audio/')
-  const { data: url, isLoading } = useSignedAttachmentUrl(attachment.object_key)
+  const { data: url, isLoading, isError, refetch } = useSignedAttachmentUrl(attachment.object_key)
+
+  if (isError) {
+    return <div role="alert" className="max-w-xs rounded-xl border border-red-200 p-3 text-sm text-red-700"><p>{attachment.file_name}: file preview unavailable.</p><button type="button" onClick={() => void refetch()} className="mt-2 font-semibold underline">Retry preview</button></div>
+  }
 
   if (isLoading || !url) {
     return <div className="w-64 h-14 bg-[#F3F4F6] animate-pulse rounded-xl" />
   }
 
   if (isImage && showInlineImages && showPreview) {
-    return <ImageAttachment url={url} attachment={attachment} />
+    return <ImageAttachment key={url} url={url} attachment={attachment} />
   }
 
   if (isAudio) {
@@ -422,7 +437,7 @@ function AttachmentCard({ attachment, showInlineImages, showPreview }: { attachm
         <Paperclip size={15} className="text-[#3589FA]" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-[13px] font-medium text-[#111827] truncate">{attachment.file_name}</p>
+        {isImage ? <ImagePreview url={url} name={attachment.file_name}><button type="button" aria-label={`Preview ${attachment.file_name}`} className="block max-w-full truncate text-left text-[13px] font-medium text-[#111827] hover:underline">{attachment.file_name}</button></ImagePreview> : <p className="text-[13px] font-medium text-[#111827] truncate">{attachment.file_name}</p>}
         <p className="text-[11px] text-[#9CA3AF]">{formatFileSize(attachment.size_bytes)}</p>
       </div>
       <a href={url} download={attachment.file_name}
