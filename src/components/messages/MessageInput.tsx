@@ -87,6 +87,7 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
   const chunksRef = useRef<Blob[]>([])
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const sendingRef = useRef(false)
+  const pickerSelectionRef = useRef(false)
   const previewUrlsRef = useRef(new Set<string>())
 
   // Pre-upload tracking — files are uploaded the moment they're attached,
@@ -548,8 +549,24 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
   }
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? [])
-    if (files.length) addFiles(files)
+    if (files.length) {
+      pickerSelectionRef.current = true
+      addFiles(files)
+    }
     e.target.value = ''
+  }
+
+  const handlePickerKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    // Windows/Electron can restore focus to the picker button AFTER the frame
+    // that focused the editor. Only handle that return from a file selection;
+    // normal keyboard activation of Add files/Remove/other controls is unchanged.
+    if (event.key !== 'Enter') { pickerSelectionRef.current = false; return }
+    if (!pickerSelectionRef.current || !pendingFiles.length || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
+    const target = event.target as HTMLElement
+    if (target !== fileInputRef.current && !target.closest('[data-file-picker]')) return
+    event.preventDefault()
+    editorRef.current?.focus({ preventScroll: true })
+    handleKeyDown(event)
   }
 
   // ── Voice recording ────────────────────────────────────────────────────────
@@ -620,6 +637,8 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
+        onKeyDownCapture={handlePickerKeyDown}
+        onPointerDownCapture={() => { pickerSelectionRef.current = false }}
       >
         {/* Formatting toolbar */}
         {preferences.markdownHelp && <div className="flex items-center gap-0.5 px-2 sm:px-3 pt-2 pb-1.5 border-b border-[#F3F4F6] overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
@@ -709,6 +728,7 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
             {/* Add more files */}
             <button
               type="button"
+              data-file-picker
               onClick={() => fileInputRef.current?.click()}
               className="w-[52px] h-[52px] rounded-xl border-2 border-dashed border-[#D1D5DB] flex items-center justify-center text-[#9CA3AF] hover:border-[#3589FA] hover:text-[#3589FA] transition-colors"
             >
@@ -748,7 +768,7 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
         <div className="flex items-center justify-between px-2 py-1.5">
           <div className="flex items-center gap-0.5">
             {/* Attach */}
-            <SecBtn title="Attach files" onClick={() => fileInputRef.current?.click()}><Paperclip size={15} /></SecBtn>
+            <SecBtn title="Attach files" filePicker onClick={() => fileInputRef.current?.click()}><Paperclip size={15} /></SecBtn>
             <input ref={fileInputRef} type="file" multiple hidden onChange={handleFileChange} />
 
             {/* Emoji — same backdrop approach as message reactions */}
@@ -832,9 +852,9 @@ function FmtBtn({ title, onClick, active, children }: { title: string; onClick: 
     </button>
   )
 }
-function SecBtn({ title, onClick, children }: { title: string; onClick: () => void; children: React.ReactNode }) {
+function SecBtn({ title, onClick, children, filePicker }: { title: string; onClick: () => void; children: React.ReactNode; filePicker?: boolean }) {
   return (
-    <button type="button" title={title} onClick={onClick}
+    <button type="button" title={title} onClick={onClick} data-file-picker={filePicker || undefined}
       className="w-7 h-7 flex items-center justify-center rounded text-[#9CA3AF] hover:text-[#6B7280] hover:bg-[#F3F4F6] transition-colors">
       {children}
     </button>

@@ -80,6 +80,54 @@ describe('message composer keyboard and attachment sending', () => {
     await waitFor(() => expect(input).toHaveFocus())
   })
 
+  it('sends an attachment when Windows returns focus to the picker button after the editor was focused', async () => {
+    const { input, attach } = setup()
+    attach(new File(['video'], 'video.mp4', { type: 'video/mp4' }))
+    await waitFor(() => expect(input).toHaveFocus())
+    const picker = screen.getByTitle('Attach files')
+    picker.focus()
+    expect(fireEvent.keyDown(picker, { key: 'Enter' })).toBe(false)
+    await waitFor(() => expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({ file_name: 'video.mp4' })))
+    expect(mocks.rpc).toHaveBeenCalledTimes(1)
+  })
+
+  it('uses Ctrl+Enter when the picker regains focus and Enter-to-send is disabled', async () => {
+    mocks.preferences.enterToSend = false
+    const { input, attach } = setup()
+    attach(new File(['video'], 'video.mp4', { type: 'video/mp4' }))
+    await waitFor(() => expect(input).toHaveFocus())
+    const picker = screen.getByTitle('Attach files')
+    picker.focus()
+    fireEvent.keyDown(picker, { key: 'Enter' })
+    expect(mocks.rpc).not.toHaveBeenCalled()
+    picker.focus()
+    fireEvent.keyDown(picker, { key: 'Enter', ctrlKey: true })
+    await waitFor(() => expect(mocks.insert).toHaveBeenCalledTimes(1))
+  })
+
+  it('preserves normal picker activation after the user tabs or clicks back to it', async () => {
+    const { input, attach } = setup()
+    attach(new File(['video'], 'video.mp4', { type: 'video/mp4' }))
+    await waitFor(() => expect(input).toHaveFocus())
+    fireEvent.keyDown(input, { key: 'Tab' })
+    const picker = screen.getByTitle('Attach files')
+    picker.focus()
+    expect(fireEvent.keyDown(picker, { key: 'Enter' })).toBe(true)
+    expect(mocks.rpc).not.toHaveBeenCalled()
+    fireEvent.pointerDown(picker)
+    expect(fireEvent.keyDown(picker, { key: 'Enter' })).toBe(true)
+  })
+
+  it('does not send when Enter is used on the remove-file control', async () => {
+    const { input, attach } = setup()
+    attach(new File(['video'], 'video.mp4', { type: 'video/mp4' }))
+    await waitFor(() => expect(input).toHaveFocus())
+    const remove = screen.getByRole('button', { name: 'Remove video.mp4' })
+    remove.focus()
+    expect(fireEvent.keyDown(remove, { key: 'Enter' })).toBe(true)
+    expect(mocks.rpc).not.toHaveBeenCalled()
+  })
+
   it('sends an attachment without text using Enter, waiting for its upload', async () => {
     const upload = deferred<{ error: null }>()
     mocks.upload.mockReturnValueOnce(upload.promise)
