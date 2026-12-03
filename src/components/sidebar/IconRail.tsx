@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
 import { Home, MessagesSquare, FolderOpen, Smile, X, Camera, Loader2, Bell, BellOff, Kanban, Lightbulb, Users, Settings, CalendarDays } from 'lucide-react'
 import * as Popover from '@radix-ui/react-popover'
@@ -114,16 +115,15 @@ export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false, joins
       className={cn('flex flex-col flex-shrink-0 relative z-20', compact ? 'items-center' : 'items-stretch')}
       style={{ width: compact ? 70 : 176, background: RAIL_BG, height: '100%', paddingBottom: 12, '--rail-tab': joinsSidebar ? SIDEBAR_BG : 'var(--app-bg)' } as React.CSSProperties}
     >
-      {/* Workspace name */}
-      {!compact && (
+      {/* Workspace logo */}
         <button
           type="button"
           onClick={() => { onCloseSidebar(); closeMobileMenu(); router.push('/dashboard') }}
-          className="mx-3 mt-1 truncate rounded-lg px-2.5 py-1 text-left text-[24px] font-bold tracking-tight text-white transition-colors hover:bg-white/10"
+          aria-label="Loop home"
+          className={cn('mt-3 shrink-0 overflow-hidden rounded-lg bg-white transition-opacity hover:opacity-90', compact ? 'h-10 w-10' : 'mx-3 px-2')}
         >
-          Loop
+          <Image src={compact ? '/loop-logo.svg' : '/loop.svg'} alt="Loop" width={compact ? 40 : 136} height={compact ? 40 : 60} priority className="h-auto w-full" />
         </button>
-      )}
 
       {/* Nav items */}
       <div
