@@ -14,6 +14,7 @@ import { useToast } from '@/components/ui/Toaster'
 import { PreferencesModal } from '@/components/PreferencesModal'
 import { usePreferences } from '@/hooks/usePreferences'
 import { resolvePresenceStatus } from '@/lib/presence'
+import { useChannels } from '@/hooks/useChannels'
 
 interface IconRailProps {
   onOpenSidebar: () => void
@@ -32,6 +33,8 @@ export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false, joins
   const router = useRouter()
   const { closeMobileMenu } = useMobileNav()
   const { data: profile } = useProfile()
+  const { data: channels } = useChannels()
+  const unreadMessages = (channels ?? []).reduce((total, channel) => total + Math.max(0, channel.unread_count ?? 0), 0)
   const updateProfile = useUpdateProfile()
   const { toast } = useToast()
   const { preferences, setPreference } = usePreferences()
@@ -127,7 +130,7 @@ export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false, joins
         className={cn('min-h-0 w-full flex-1 overflow-y-auto overflow-x-hidden [scrollbar-width:none] flex flex-col', compact ? 'items-center gap-px pt-3' : 'gap-1 pt-6 pb-4')}
       >
         <RailBtn compact={compact} onDark={joinsSidebar} icon={Home} label="Home" isActive={isHome} onClick={() => { onCloseSidebar(); closeMobileMenu(); router.push('/dashboard') }} />
-        <RailBtn compact={compact} onDark={joinsSidebar} icon={MessagesSquare} label="Messages" isActive={isMessages} onClick={() => { onOpenSidebar(); router.push('/messages') }} />
+        <RailBtn compact={compact} onDark={joinsSidebar} icon={MessagesSquare} label="Messages" unreadCount={unreadMessages} isActive={isMessages} onClick={() => { onOpenSidebar(); router.push('/messages') }} />
         <RailBtn compact={compact} onDark={joinsSidebar} icon={Users} label="Team" isActive={pathname === '/people'} onClick={() => { onCloseSidebar(); closeMobileMenu(); router.push('/people') }} />
         <RailBtn compact={compact} onDark={joinsSidebar} icon={FolderOpen} label="Files" isActive={pathname === '/files'} onClick={() => { onCloseSidebar(); closeMobileMenu(); router.push('/files') }} />
         <RailBtn compact={compact} onDark={joinsSidebar} icon={Kanban} label="Projects" isActive={pathname === '/projects'} onClick={() => { onCloseSidebar(); closeMobileMenu(); router.push('/projects') }} />
@@ -308,14 +311,19 @@ type RailBtnProps = {
   onClick?: () => void
   compact?: boolean
   onDark?: boolean
+  unreadCount?: number
 }
 
-function RailBtn({ icon: Icon, label, isActive, onClick, compact, onDark }: RailBtnProps) {
+function RailBtn({ icon: Icon, label, isActive, onClick, compact, onDark, unreadCount = 0 }: RailBtnProps) {
+  const unreadLabel = unreadCount > 0 ? `${label}, ${unreadCount} unread ${unreadCount === 1 ? 'message' : 'messages'}` : label
+  const badge = unreadCount > 0 ? <span aria-hidden="true" className={cn('flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold leading-none text-white', compact ? 'absolute -right-1 -top-1' : 'ml-auto')}>{unreadCount > 99 ? '99+' : unreadCount}</span> : null
   if (compact) {
     return (
       <button
         type="button"
         onClick={onClick}
+        aria-label={unreadLabel}
+        title={unreadLabel}
         style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '4px 0', gap: 2, cursor: 'pointer', background: 'none', border: 'none' }}
         className="group"
       >
@@ -326,9 +334,10 @@ function RailBtn({ icon: Icon, label, isActive, onClick, compact, onDark }: Rail
             boxShadow: isActive ? '0 6px 16px rgba(40,158,216,0.35)' : 'none',
             transition: 'all 0.15s ease',
           }}
-          className={cn(!isActive && 'group-hover:bg-white/15')}
+          className={cn('relative', !isActive && 'group-hover:bg-white/15')}
         >
           <Icon size={18} className={cn('transition-all group-hover:scale-110', isActive ? 'text-white' : 'text-blue-100/65 group-hover:text-white')} />
+          {badge}
         </span>
         <span
           style={{ fontSize: 10, lineHeight: '12px', fontWeight: 600, whiteSpace: 'nowrap' }}
@@ -347,6 +356,8 @@ function RailBtn({ icon: Icon, label, isActive, onClick, compact, onDark }: Rail
       type="button"
       onClick={onClick}
       aria-current={isActive ? 'page' : undefined}
+      aria-label={unreadLabel}
+      title={unreadLabel}
       className={cn(
         'group relative ml-3 flex h-11 flex-shrink-0 items-center gap-3 pl-4 pr-3 text-left text-[13.5px] transition-colors',
         isActive
@@ -362,6 +373,7 @@ function RailBtn({ icon: Icon, label, isActive, onClick, compact, onDark }: Rail
       )}
       <Icon size={18} className={cn('flex-shrink-0 transition-transform', !isActive && 'group-hover:scale-110')} />
       <span className="truncate">{label}</span>
+      {badge}
     </button>
   )
 }

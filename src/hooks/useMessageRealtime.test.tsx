@@ -1,21 +1,21 @@
-import { act, cleanup, renderHook } from '@testing-library/react'
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider, type InfiniteData } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
 import { useGlobalNotifications } from './useGlobalNotifications'
 import { appendMessage, bumpThreadReplyCount, profileCache, useMessages } from './useMessages'
-import type { Message, Profile } from '@/types/database'
+import type { ChannelWithMember, Message, Profile } from '@/types/database'
 
 const mocks = vi.hoisted(() => ({
   insert: undefined as ((payload: Record<string, unknown>) => Promise<void>) | undefined,
   status: undefined as ((status: string) => void) | undefined,
-  from: vi.fn(), removeChannel: vi.fn(),
+  from: vi.fn(), removeChannel: vi.fn(), rpc: vi.fn(),
 }))
 vi.mock('next/navigation', () => ({ usePathname: () => '/channel/channel-a' }))
 vi.mock('@/lib/notifications', () => ({ getNotificationPref: () => false }))
 vi.mock('@/lib/supabase/client', () => {
   const supabase = {
-    from: mocks.from, removeChannel: mocks.removeChannel,
+    from: mocks.from, removeChannel: mocks.removeChannel, rpc: mocks.rpc,
     channel: () => {
       const channel = {
         on: (_kind: string, filter: { event: string; table: string }, callback: (payload: Record<string, unknown>) => Promise<void>) => {
@@ -40,13 +40,60 @@ const setup = () => {
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.insert = undefined; mocks.status = undefined
+  mocks.rpc.mockResolvedValue({ error: null })
   profileCache.clear()
   profileCache.set('me', { id: 'me', display_name: 'Me' } as Profile)
   mocks.from.mockImplementation(() => { throw new Error('Unexpected backend read in isolated realtime test') })
 })
-afterEach(cleanup)
+afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
 describe('message realtime delivery', () => {
+  it('clears unread messages in the focused conversation without clearing other chats', async () => {
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+    const { client, wrapper } = setup()
+    profileCache.set('teammate', { id: 'teammate', display_name: 'Teammate' } as Profile)
+    client.setQueryData<ChannelWithMember[]>(['channels'], [{ id: 'channel-a', unread_count: 2 }, { id: 'channel-b', unread_count: 4 }] as ChannelWithMember[])
+    renderHook(() => useGlobalNotifications('me', ['channel-a', 'channel-b']), { wrapper })
+    await act(async () => { await mocks.insert!({ new: { ...root, id: 'incoming', user_id: 'teammate' } }) })
+    await waitFor(() => expect(client.getQueryData<ChannelWithMember[]>(['channels'])?.map(channel => channel.unread_count)).toEqual([0, 4]))
+    expect(mocks.rpc).toHaveBeenCalledWith('mark_channel_read', { p_channel_id: 'channel-a' })
+  })
+
+  it('refreshes unread counts for a conversation the user is not viewing', async () => {
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+    const { client, wrapper } = setup()
+    const invalidate = vi.spyOn(client, 'invalidateQueries').mockResolvedValue()
+    profileCache.set('teammate', { id: 'teammate', display_name: 'Teammate' } as Profile)
+    renderHook(() => useGlobalNotifications('me', ['channel-a', 'channel-b']), { wrapper })
+    await act(async () => { await mocks.insert!({ new: { ...root, id: 'incoming', channel_id: 'channel-b', user_id: 'teammate' } }) })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['channels'] })
+    expect(mocks.rpc).not.toHaveBeenCalled()
+  })
+
+  it('keeps messages unread in an unfocused window', async () => {
+    vi.spyOn(document, 'hasFocus').mockReturnValue(false)
+    const { client, wrapper } = setup()
+    const invalidate = vi.spyOn(client, 'invalidateQueries').mockResolvedValue()
+    profileCache.set('teammate', { id: 'teammate', display_name: 'Teammate' } as Profile)
+    renderHook(() => useGlobalNotifications('me', ['channel-a']), { wrapper })
+    await act(async () => { await mocks.insert!({ new: { ...root, id: 'incoming', user_id: 'teammate' } }) })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['channels'] })
+    expect(mocks.rpc).not.toHaveBeenCalled()
+  })
+
+  it('does not clear the badge if marking a message as read fails', async () => {
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+    mocks.rpc.mockResolvedValueOnce({ error: { message: 'Read update failed' } })
+    const { client, wrapper } = setup()
+    const invalidate = vi.spyOn(client, 'invalidateQueries').mockResolvedValue()
+    profileCache.set('teammate', { id: 'teammate', display_name: 'Teammate' } as Profile)
+    client.setQueryData<ChannelWithMember[]>(['channels'], [{ id: 'channel-a', unread_count: 2 }] as ChannelWithMember[])
+    renderHook(() => useGlobalNotifications('me', ['channel-a']), { wrapper })
+    await act(async () => { await mocks.insert!({ new: { ...root, id: 'incoming', user_id: 'teammate' } }) })
+    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['channels'] }))
+    expect(client.getQueryData<ChannelWithMember[]>(['channels'])?.[0].unread_count).toBe(2)
+  })
+
   it('shows messages sent by the current account from another device', async () => {
     const { client, wrapper } = setup()
     renderHook(() => useGlobalNotifications('me', ['channel-a']), { wrapper })

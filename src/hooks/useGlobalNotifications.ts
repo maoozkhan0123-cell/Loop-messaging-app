@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import { getNotificationPref } from '@/lib/notifications'
 import { appendMessage, bumpThreadReplyCount, patchCache, profileCache, fetchProfile } from '@/hooks/useMessages'
 import type { Message } from '@/types/database'
+import { useMarkRead } from '@/hooks/useChannels'
 
 /**
  * Single global realtime subscription owned by AppShell.
@@ -27,6 +28,7 @@ export function useGlobalNotifications(
 ) {
   const supabase = createClient()
   const queryClient = useQueryClient()
+  const { mutate: markRead } = useMarkRead()
   const currentUserIdRef = useRef(currentUserId)
   currentUserIdRef.current = currentUserId
 
@@ -85,7 +87,12 @@ export function useGlobalNotifications(
 
           // ── 2. Refresh unread badges in sidebar ────────────────────────────
           if (!isOwnMessage) {
-            qc.invalidateQueries({ queryKey: ['channels'] })
+            const activeId = pathnameRef.current?.match(/\/(channel|dm)\/([^/]+)/)?.[2]
+            if (row.channel_id === activeId && document.hasFocus() && document.visibilityState === 'visible') {
+              markRead(row.channel_id, { onError: () => { void qc.invalidateQueries({ queryKey: ['channels'] }) } })
+            } else {
+              void qc.invalidateQueries({ queryKey: ['channels'] })
+            }
           }
 
           // ── 3. Desktop notification ────────────────────────────────────────
@@ -114,5 +121,5 @@ export function useGlobalNotifications(
       .subscribe()
 
     return () => { supabase.removeChannel(sub) }
-  }, [currentUserId, channelIdsKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [currentUserId, channelIdsKey, markRead]) // eslint-disable-line react-hooks/exhaustive-deps
 }

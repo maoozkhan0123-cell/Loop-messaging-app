@@ -58,6 +58,7 @@ export function useChannels() {
               .in('channel_id', channelsWithLastRead.map((m) => m.channel_id))
               .is('deleted_at', null)
               .is('parent_id', null)
+              .neq('user_id', user.id)
               .gt('created_at', minLastRead)
           : Promise.resolve({ data: [] }),
 
