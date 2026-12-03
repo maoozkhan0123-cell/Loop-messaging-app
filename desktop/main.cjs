@@ -9,7 +9,9 @@ const APP_ORIGIN = new URL(APP_URL).origin
 const legacyProfile = ['BySync', 'bysync-desktop', 'bysync-app']
   .map((name) => path.join(app.getPath('appData'), name))
   .find((directory) => fs.existsSync(directory))
-if (legacyProfile) app.setPath('userData', legacyProfile)
+if (!fs.existsSync(app.getPath('userData')) && legacyProfile) {
+  app.setPath('userData', legacyProfile)
+}
 
 let mainWindow = null
 
@@ -31,7 +33,7 @@ function createWindow() {
     show: false,
     backgroundColor: '#F4F8FC',
     icon: path.join(__dirname, 'assets', 'icon.png'),
-    autoHideMenuBar: true,
+    autoHideMenuBar: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -62,7 +64,8 @@ function createWindow() {
     if (details.reason !== 'clean-exit') mainWindow?.reload()
   })
 
-  void mainWindow.loadURL(APP_URL)
+  // Revalidate the entry document on launch without clearing login or draft data.
+  void mainWindow.loadURL(APP_URL, { extraHeaders: 'Cache-Control: no-cache\n' })
 }
 
 const gotLock = app.requestSingleInstanceLock()
@@ -88,7 +91,18 @@ if (!gotLock) {
       return trusted && ['notifications', 'clipboard-sanitized-write'].includes(permission)
     })
 
-    Menu.setApplicationMenu(null)
+    Menu.setApplicationMenu(Menu.buildFromTemplate([
+      {
+        label: 'Loop',
+        submenu: [
+          { label: 'Refresh app', role: 'reload', accelerator: 'CmdOrCtrl+R' },
+          { label: 'Refresh with latest version', role: 'forceReload', accelerator: 'CmdOrCtrl+Shift+R' },
+          { type: 'separator' },
+          { role: 'quit' },
+        ],
+      },
+      { role: 'editMenu' },
+    ]))
     createWindow()
 
     app.on('activate', () => {
