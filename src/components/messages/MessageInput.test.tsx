@@ -74,6 +74,42 @@ describe('message composer keyboard and attachment sending', () => {
     vi.unstubAllGlobals()
   })
 
+  it('preserves draft text while recording and sends the reviewed voice note with Enter', async () => {
+    const stopTrack = vi.fn()
+    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: {
+      getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [{ stop: stopTrack }] }),
+    } })
+    class Recorder {
+      static isTypeSupported(type: string) { return type === 'audio/webm;codecs=opus' }
+      state = 'inactive'
+      mimeType = 'audio/webm;codecs=opus'
+      ondataavailable: ((event: { data: Blob }) => void) | null = null
+      onstop: (() => void) | null = null
+      start() { this.state = 'recording' }
+      stop() {
+        this.state = 'inactive'
+        this.ondataavailable?.({ data: new Blob(['recorded audio']) })
+        this.onstop?.()
+      }
+    }
+    vi.stubGlobal('MediaRecorder', Recorder)
+    const { input } = setup()
+    changeText(input, 'Listen to this')
+    fireEvent.click(screen.getByRole('button', { name: 'Record voice note' }))
+    await screen.findByRole('button', { name: 'Stop recording' })
+    expect(input).not.toBeVisible()
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(mocks.rpc).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Stop recording' }))
+    await waitFor(() => expect(input).toBeVisible())
+    expect(input.textContent).toBe('Listen to this')
+    expect(screen.getByLabelText(/^Preview voice-note-/)).toHaveAttribute('controls')
+    expect(stopTrack).toHaveBeenCalled()
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await waitFor(() => expect(mocks.rpc).toHaveBeenCalledTimes(1))
+    expect(mocks.upload.mock.calls[0][1].type).toBe('audio/webm')
+  })
+
   it('returns focus to the message box after choosing a file', async () => {
     const { input, attach } = setup()
     attach(new File(['report'], 'report.pdf', { type: 'application/pdf' }))

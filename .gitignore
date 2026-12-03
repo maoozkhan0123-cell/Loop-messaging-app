@@ -9,6 +9,7 @@ node_modules/
 /build
 /dist
 /desktop-dist
+/desktop-dist-*
 
 # Environment — NEVER commit these
 .env

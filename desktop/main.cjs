@@ -81,13 +81,18 @@ if (!gotLock) {
   app.whenReady().then(() => {
     app.setAppUserModelId('com.bytechsol.bysync')
 
-    session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
-      const trusted = isTrustedUrl(webContents.getURL())
+    session.defaultSession.setPermissionRequestHandler((webContents, permission, callback, details) => {
+      const trusted = isTrustedUrl(webContents.getURL()) && isTrustedUrl(details.requestingUrl)
+      if (permission === 'media') {
+        callback(trusted && details.mediaTypes?.length > 0 && details.mediaTypes.every(type => type === 'audio'))
+        return
+      }
       callback(trusted && ['notifications', 'clipboard-sanitized-write'].includes(permission))
     })
 
-    session.defaultSession.setPermissionCheckHandler((webContents, permission) => {
-      const trusted = !!webContents && isTrustedUrl(webContents.getURL())
+    session.defaultSession.setPermissionCheckHandler((webContents, permission, requestingOrigin, details) => {
+      const trusted = !!webContents && isTrustedUrl(webContents.getURL()) && isTrustedUrl(requestingOrigin)
+      if (permission === 'media') return trusted && details.mediaType === 'audio'
       return trusted && ['notifications', 'clipboard-sanitized-write'].includes(permission)
     })
 

@@ -19,6 +19,7 @@ import { cn, formatFileSize, isImageMime } from '@/lib/utils'
 import { usePreferences } from '@/hooks/usePreferences'
 import { appendMessage, bumpThreadReplyCount } from '@/hooks/useMessages'
 import { htmlToMarkdown, markdownToHtml } from '@/lib/richText'
+import { useVoiceRecorder } from '@/hooks/useVoiceRecorder'
 
 // About 8 lines of 14px text before the box starts scrolling.
 const MAX_INPUT_HEIGHT = 208
@@ -69,8 +70,6 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
   const [isDragging, setIsDragging] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isSending, setIsSending] = useState(false)
-  const [isRecording, setIsRecording] = useState(false)
-  const [recordingSeconds, setRecordingSeconds] = useState(0)
   const [scheduleOpen, setScheduleOpen] = useState(false)
   const [scheduleFor, setScheduleFor] = useState('')
   const [scheduleMin, setScheduleMin] = useState('')
@@ -83,9 +82,6 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
   const fileInputRef = useRef<HTMLInputElement>(null)
   const emojiRef = useRef<HTMLDivElement>(null)
   const emojiBtnRef = useRef<HTMLButtonElement>(null)
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null)
-  const chunksRef = useRef<Blob[]>([])
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const sendingRef = useRef(false)
   const pickerSelectionRef = useRef(false)
   const previewUrlsRef = useRef(new Set<string>())
@@ -137,8 +133,6 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
   useEffect(() => {
     const previewUrls = previewUrlsRef.current
     return () => {
-      if (timerRef.current) clearInterval(timerRef.current)
-      mediaRecorderRef.current?.stop()
       previewUrls.forEach((url) => URL.revokeObjectURL(url))
     }
   }, [])
@@ -203,7 +197,7 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
     if (valid.length === 0) return
 
     setPendingFiles((prev) => [...prev, ...valid])
-    const previews = valid.filter((file) => file.type.startsWith('image/')).map((file) => {
+    const previews = valid.filter((file) => file.type.startsWith('image/') || file.type.startsWith('audio/')).map((file) => {
       const preview = URL.createObjectURL(file)
       previewUrlsRef.current.add(preview)
       return [file, preview] as const
@@ -216,6 +210,10 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
     // composer after the picker closes so Enter sends files without a mouse click.
     requestAnimationFrame(() => editorRef.current?.focus({ preventScroll: true }))
   }, [profile?.id, uploadFile])
+
+  const voice = useVoiceRecorder(file => addFiles([file]), setError)
+  const isRecording = voice.phase === 'recording'
+  const voiceBusy = voice.phase !== 'idle'
 
   const removeFile = (idx: number) => {
     if (sendingRef.current) return
@@ -241,7 +239,7 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
   // ── Send ───────────────────────────────────────────────────────────────────
   const handleSend = useCallback(async () => {
     const trimmed = body.trim()
-    if ((!trimmed && pendingFiles.length === 0) || sendingRef.current || isSending) return
+    if ((!trimmed && pendingFiles.length === 0) || sendingRef.current || isSending || voiceBusy) return
     if (trimmed.length > MAX_MESSAGE_LENGTH) {
       setError(`Message too long (${trimmed.length.toLocaleString()} / ${MAX_MESSAGE_LENGTH.toLocaleString()} characters)`)
       return
@@ -344,11 +342,11 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
       sendingRef.current = false
       setIsSending(false)
     }
-  }, [body, pendingFiles, pendingPreviews, channelId, parentId, isSending, supabase, profile, queryClient, uploadFile, replaceBody])
+  }, [body, pendingFiles, pendingPreviews, channelId, parentId, isSending, voiceBusy, supabase, profile, queryClient, uploadFile, replaceBody])
 
   const handleSchedule = async () => {
     const trimmed = body.trim()
-    if (!trimmed || !profile?.id || !scheduleFor) return
+    if (!trimmed || !profile?.id || !scheduleFor || voiceBusy) return
     const when = new Date(scheduleFor)
     if (when <= new Date()) { setError('Choose a time in the future.'); return }
     setIsSending(true); setError(null)
@@ -570,41 +568,12 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
   }
 
   // ── Voice recording ────────────────────────────────────────────────────────
-  const handleVoiceToggle = async () => {
-    if (isRecording) {
-      mediaRecorderRef.current?.stop()
-      setIsRecording(false)
-      if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null }
-      setRecordingSeconds(0)
-      return
-    }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/ogg'
-      const mr = new MediaRecorder(stream, { mimeType })
-      chunksRef.current = []
-      mr.ondataavailable = (e) => { if (e.data.size > 0) chunksRef.current.push(e.data) }
-      mr.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: mimeType })
-        const ext = mimeType.includes('webm') ? 'webm' : 'ogg'
-        addFiles([new File([blob], `voice-note-${Date.now()}.${ext}`, { type: mimeType })])
-        stream.getTracks().forEach((t) => t.stop())
-      }
-      mr.start(250)
-      mediaRecorderRef.current = mr
-      setIsRecording(true)
-      setRecordingSeconds(0)
-      timerRef.current = setInterval(() => setRecordingSeconds((s) => s + 1), 1000)
-    } catch {
-      setError('Microphone access denied.')
-    }
-  }
 
   const formatSeconds = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
   const bodyLen = body.length
   const nearLimit = bodyLen > MAX_MESSAGE_LENGTH * 0.8
   const overLimit = bodyLen > MAX_MESSAGE_LENGTH
-  const canSend = (!!body.trim() || pendingFiles.length > 0) && !isSending && !overLimit
+  const canSend = (!!body.trim() || pendingFiles.length > 0) && !isSending && !overLimit && !voiceBusy
 
   return (
     <div className="relative px-3 sm:px-5 pb-3 sm:pb-5 flex-shrink-0">
@@ -693,6 +662,11 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
                         </div>
                       )}
                     </div>
+                  ) : file.type.startsWith('audio/') && preview ? (
+                    <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-2">
+                      <p className="mb-1 max-w-[240px] truncate text-[11px] text-[#6B7280]">{file.name}</p>
+                      <audio controls preload="metadata" src={preview} aria-label={`Preview ${file.name}`} className="h-9 max-w-[240px]" />
+                    </div>
                   ) : (
                     /* File card */
                     <div className="flex items-center gap-2 h-[52px] px-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] min-w-0 max-w-[180px]">
@@ -738,15 +712,17 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
         )}
 
         {/* Text input area */}
-        {isRecording ? (
+        {voiceBusy && (
           <div className="flex items-center gap-3 px-4 py-3">
             <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse flex-shrink-0" />
-            <span className="text-sm text-[#1D1C1D] font-medium">Recording… {formatSeconds(recordingSeconds)}</span>
-            <span className="text-xs text-[#9CA3AF]">Click the mic icon to stop</span>
+            <span role="status" className="text-sm text-[#1D1C1D] font-medium">{isRecording ? `Recording… ${formatSeconds(voice.seconds)}` : voice.phase === 'starting' ? 'Waiting for microphone…' : 'Preparing voice note…'}</span>
+            {isRecording && <span className="text-xs text-[#9CA3AF]">Click the mic icon to stop</span>}
+            <button type="button" onClick={voice.cancel} className="text-xs text-red-500">Cancel recording</button>
           </div>
-        ) : (
+        )}
           <div
             ref={editorRef}
+            hidden={voiceBusy}
             role="textbox"
             aria-multiline="true"
             aria-label={placeholder ?? 'Message'}
@@ -762,7 +738,6 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
             className="message-editor w-full overflow-y-auto px-4 py-2.5 text-[14px] leading-relaxed text-[#1D1C1D] focus:outline-none break-words"
             style={{ minHeight: 44, maxHeight: MAX_INPUT_HEIGHT }}
           />
-        )}
 
         {/* Bottom toolbar */}
         <div className="flex items-center justify-between px-2 py-1.5">
@@ -806,7 +781,9 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
             <button
               type="button"
               title={isRecording ? 'Stop recording' : 'Record voice note'}
-              onClick={handleVoiceToggle}
+              aria-label={isRecording ? 'Stop recording' : 'Record voice note'}
+              disabled={isSending || !profile?.id || voice.phase === 'starting' || voice.phase === 'stopping'}
+              onClick={() => { if (isRecording) voice.stop(); else void voice.start() }}
               className={cn(
                 'w-7 h-7 flex items-center justify-center rounded transition-colors',
                 isRecording ? 'bg-red-100 text-red-500 hover:bg-red-200' : 'text-[#9CA3AF] hover:text-[#6B7280] hover:bg-[#F3F4F6]'
