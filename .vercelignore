@@ -4,3 +4,5 @@ desktop/README.md
 desktop/package.json
 desktop/main.cjs
 desktop/preload.cjs
+.env
+.env.*
