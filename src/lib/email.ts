@@ -19,9 +19,9 @@ function mailer() {
 
 export async function sendOTPEmail({ to, code, name }: { to: string; code: string; name?: string }) {
   const mailOptions = {
-    from: `"BySync Team" <${process.env.SMTP_USER || 'info@Bytechsol.com'}>`,
+    from: `"Loop Team" <${process.env.SMTP_USER || 'info@Bytechsol.com'}>`,
     to,
-    subject: `${code} is your BySync verification code`,
+    subject: `${code} is your Loop verification code`,
     html: `
       <!DOCTYPE html>
       <html>
@@ -40,14 +40,14 @@ export async function sendOTPEmail({ to, code, name }: { to: string; code: strin
           <div class="logo">LOOP</div>
           <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Verify your email address</h2>
           <p style="font-size: 14px; color: #52525B; line-height: 1.5; margin-bottom: 0;">
-            Hi ${name || 'there'}, welcome to BySync! Enter the verification code below to complete your account registration:
+            Hi ${name || 'there'}, welcome to Loop! Enter the verification code below to complete your account registration:
           </p>
           <div class="code-box">${code}</div>
           <p style="font-size: 13px; color: #71717A;">
             This code expires in 10 minutes. If you did not request this email, please ignore it.
           </p>
           <div class="footer">
-            © ${new Date().getFullYear()} BySync by Bytechsol. All rights reserved.
+            © ${new Date().getFullYear()} Loop by Bytechsol. All rights reserved.
           </div>
         </div>
       </body>
@@ -74,13 +74,13 @@ export async function sendAccountLinkEmail({
   const safeLink = escapeHtml(link)
   const invite = kind === 'invite'
   await mailer().sendMail({
-    from: `"BySync Team" <${process.env.SMTP_USER}>`,
+    from: `"Loop Team" <${process.env.SMTP_USER}>`,
     to,
-    subject: invite ? 'You are invited to BySync' : 'Reset your BySync password',
+    subject: invite ? 'You are invited to Loop' : 'Reset your Loop password',
     html: `<!doctype html><html><body style="margin:0;background:#f8fafc;font-family:Arial,sans-serif;color:#0f172a">
       <div style="max-width:520px;margin:40px auto;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:32px">
         <div style="font-size:24px;font-weight:900;letter-spacing:2px;margin-bottom:24px">LOOP</div>
-        <h1 style="font-size:22px;margin:0 0 12px">${invite ? 'Welcome to BySync' : 'Reset your password'}</h1>
+        <h1 style="font-size:22px;margin:0 0 12px">${invite ? 'Welcome to Loop' : 'Reset your password'}</h1>
         <p style="color:#475569;line-height:1.6">Hi ${safeName}, ${invite ? 'you have been invited to join your company workspace.' : 'use the secure link below to choose a new password.'}</p>
         <a href="${safeLink}" style="display:inline-block;margin:16px 0;padding:12px 20px;border-radius:8px;background:#3589fa;color:#fff;text-decoration:none;font-weight:700">${invite ? 'Accept invitation' : 'Choose new password'}</a>
         <p style="font-size:12px;color:#94a3b8;line-height:1.5">This link is intended only for ${escapeHtml(to)}. If you were not expecting it, ignore this email.</p>

@@ -1,6 +1,6 @@
-# BySync CEO Command Center
+# Loop CEO Command Center
 
-The CEO workspace is part of the existing BySync application and uses the same Supabase Auth users, profiles, projects, tasks, events and messages.
+The CEO workspace is part of the existing Loop application and uses the same Supabase Auth users, profiles, projects, tasks, events and messages.
 
 ## Activate the database changes
 

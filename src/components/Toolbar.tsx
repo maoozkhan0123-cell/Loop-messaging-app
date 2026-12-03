@@ -177,7 +177,7 @@ export function Toolbar() {
         onClick={() => router.push('/dashboard')}
       >
         <span className="font-bold text-[16px] sm:text-[18px] text-white tracking-tight truncate max-w-[90px] sm:max-w-none">
-          Bytechsol
+          Loop
         </span>
       </button>
 
@@ -197,7 +197,7 @@ export function Toolbar() {
             onChange={(e) => { setQuery(e.target.value); setSelectedIdx(0) }}
             onFocus={() => setFocused(true)}
             onKeyDown={handleKeyDown}
-            placeholder="Search Bytechsol"
+            placeholder="Search Loop"
             className="flex-1 bg-transparent text-[13px] text-white placeholder-white/40 focus:outline-none min-w-0"
           />
           {!query && (
@@ -316,7 +316,7 @@ export function Toolbar() {
       <button
         type="button"
         onClick={() => openAssistant()}
-        title="Ask Bytechsol AI"
+        title="Ask Loop AI"
         className="flex h-[30px] flex-shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-white/20 sm:px-3.5"
       >
         <Bot size={16} aria-hidden="true" />

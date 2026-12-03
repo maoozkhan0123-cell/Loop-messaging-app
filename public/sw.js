@@ -1,5 +1,5 @@
 ﻿// Loop Service Worker — handles Web Push notifications
-const CACHE_NAME = 'bysync-v1';
+const CACHE_NAME = 'loop-v2';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -29,9 +29,9 @@ self.addEventListener('push', (event) => {
 
   const options = {
     body: payload.body || '',
-    icon: '/icon-192.png',
-    badge: '/badge-72.png',
-    tag: payload.tag || 'bysync-notification',
+    icon: '/loop-logo.svg',
+    badge: '/loop-logo.svg',
+    tag: payload.tag || 'loop-notification',
     data: {
       url: payload.url || '/',
     },
@@ -42,7 +42,7 @@ self.addEventListener('push', (event) => {
   };
 
   event.waitUntil(
-    self.registration.showNotification(payload.title || 'BySync', options)
+    self.registration.showNotification(payload.title || 'Loop', options)
   );
 });
 

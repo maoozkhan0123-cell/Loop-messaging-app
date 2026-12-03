@@ -27,7 +27,7 @@ export async function requestNotificationPermission(): Promise<'granted' | 'deni
  *  - Browser permission is granted
  *  - The document is NOT focused (user is away / on a different tab)
  */
-export function maybeNotify(title: string, body: string, icon = '/bysync-logo.svg'): void {
+export function maybeNotify(title: string, body: string, icon = '/loop-logo.svg'): void {
   if (!getNotificationPref()) return
   if (typeof window === 'undefined' || !('Notification' in window)) return
   if (Notification.permission !== 'granted') return

@@ -1,8 +1,15 @@
 const { app, BrowserWindow, Menu, shell, session } = require('electron')
 const path = require('path')
+const fs = require('fs')
 
-const APP_URL = process.env.BYSYNC_APP_URL || process.env.LOOP_APP_URL || 'https://loop-messaging-app-silk.vercel.app'
+const APP_URL = process.env.LOOP_APP_URL || process.env.BYSYNC_APP_URL || 'https://loop-messaging-app-silk.vercel.app'
 const APP_ORIGIN = new URL(APP_URL).origin
+
+// Reuse an existing profile so renaming the app does not discard login cookies.
+const legacyProfile = ['BySync', 'bysync-desktop', 'bysync-app']
+  .map((name) => path.join(app.getPath('appData'), name))
+  .find((directory) => fs.existsSync(directory))
+if (legacyProfile) app.setPath('userData', legacyProfile)
 
 let mainWindow = null
 
@@ -16,7 +23,7 @@ function isTrustedUrl(rawUrl) {
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    title: 'BySync',
+    title: 'Loop',
     width: 1440,
     height: 920,
     minWidth: 1024,

@@ -5,10 +5,10 @@ import { Toaster } from '@/components/ui/Toaster'
 import { ConfirmDialogHost } from '@/components/ui/ConfirmDialog'
 
 export const metadata: Metadata = {
-  title: 'Bytechsol — Team Communication & Work Management',
+  title: 'Loop — Team Communication & Work Management',
   description: 'One workspace for team messaging, projects, files, tasks, and ideas',
-  applicationName: 'Bytechsol',
-  icons: { icon: '/bytechsol-mark.png' },
+  applicationName: 'Loop',
+  icons: { icon: '/loop-logo.svg' },
 }
 
 export default function RootLayout({

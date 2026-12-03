@@ -287,7 +287,7 @@ export function AssistantPanel() {
   return <AnimatePresence>
     {open && <>
       <motion.div key="ai-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} className="fixed inset-0 z-[150] bg-black/20 sm:bg-transparent" />
-      <motion.aside key="ai-panel" role="dialog" aria-label="Bytechsol AI" initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+      <motion.aside key="ai-panel" role="dialog" aria-label="Loop AI" initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 300 }}
         style={{ '--ai-width': `${width}px` } as React.CSSProperties}
         className="fixed inset-y-0 right-0 z-[151] flex w-full flex-col bg-white shadow-2xl sm:w-[var(--ai-width)] sm:rounded-l-2xl sm:border-l sm:border-[#E5E7EB]">
         {/* Resize handle on the left edge (desktop). */}
@@ -305,7 +305,7 @@ export function AssistantPanel() {
             ? <button type="button" onClick={() => setView('chat')} aria-label="Back to chat" className="grid h-8 w-8 place-items-center rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]"><ArrowLeft size={17} /></button>
             : <span className="ml-1 grid h-9 w-9 flex-shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[var(--primary)] to-[#27AAE1] text-white"><Sparkles size={17} /></span>}
           <div className="min-w-0 flex-1 px-1">
-            <h2 className="truncate text-[15px] font-bold text-[#111827]">{view === 'history' ? 'Chat history' : title || 'Bytechsol AI'}</h2>
+            <h2 className="truncate text-[15px] font-bold text-[#111827]">{view === 'history' ? 'Chat history' : title || 'Loop AI'}</h2>
             <p className="truncate text-xs text-[#6B7280]">{view === 'history' ? 'Only you can see your chats' : context ? `Looking at this ${context.type}` : 'Answers from your workspace'}</p>
           </div>
           <button type="button" onClick={() => setView(view === 'history' ? 'chat' : 'history')} title="Chat history" aria-label="Chat history" aria-pressed={view === 'history'} className={cn('grid h-8 w-8 place-items-center rounded-lg hover:bg-[#F3F4F6]', view === 'history' ? 'bg-[var(--primary-soft)] text-[var(--primary)]' : 'text-[#6B7280]')}><History size={16} /></button>
@@ -381,7 +381,7 @@ export function AssistantPanel() {
                 }
                 if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(input, turns, context, conversationId) }
               }}
-              placeholder="Ask anything about your work…" aria-label="Message Bytechsol AI"
+              placeholder="Ask anything about your work…" aria-label="Message Loop AI"
               className="max-h-[140px] min-h-[24px] flex-1 resize-none bg-transparent py-1 text-sm text-[#111827] placeholder-[#9CA3AF] outline-none" />
             <button type="submit" disabled={busy || !input.trim()} aria-label="Send" className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-full bg-[var(--primary)] text-white transition-opacity disabled:opacity-40"><ArrowUp size={16} /></button>
           </div>

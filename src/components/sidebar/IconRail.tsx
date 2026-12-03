@@ -118,7 +118,7 @@ export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false, joins
           onClick={() => { onCloseSidebar(); closeMobileMenu(); router.push('/dashboard') }}
           className="mx-3 mt-1 truncate rounded-lg px-2.5 py-1 text-left text-[24px] font-bold tracking-tight text-white transition-colors hover:bg-white/10"
         >
-          Bytechsol
+          Loop
         </button>
       )}
 

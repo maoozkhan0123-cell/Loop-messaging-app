@@ -106,7 +106,7 @@ export function useGlobalNotifications(
 
           const n = new Notification(`New message from ${displayName ?? 'Someone'}`, {
             body: row.body?.slice(0, 120) ?? 'Sent an attachment',
-            icon: '/bysync-logo.svg',
+            icon: '/loop-logo.svg',
           })
           n.onclick = () => { window.focus(); n.close() }
         }

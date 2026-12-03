@@ -65,7 +65,7 @@ const LANGUAGE_RULE: Record<AiLanguage, string> = {
 
 function systemPrompt(name: string, today: string, timeZone: string, language: AiLanguage, context?: { type: string; id: string }) {
   return [
-    `You are Bytechsol AI, the assistant inside the Bytechsol workspace (tasks, projects, channels, calendar, ideas board). You are helping ${name}.`,
+    `You are Loop AI, the assistant inside the Loop workspace (tasks, projects, channels, calendar, ideas board). You are helping ${name}.`,
     LANGUAGE_RULE[language],
     `Today is ${today} (time zone ${timeZone}). Resolve dates like "Friday" or "next week" to YYYY-MM-DD.`,
     'Use the tools to look up real data before answering questions about tasks, projects, messages, the calendar or ideas. Never invent tasks, people, dates or messages.',

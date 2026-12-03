@@ -1,6 +1,6 @@
-# BySync Desktop
+# Loop Desktop
 
-The desktop application is a secure Electron shell for the production BySync web app.
+The desktop application is a secure Electron shell for the production Loop web app.
 
 ## Development
 
