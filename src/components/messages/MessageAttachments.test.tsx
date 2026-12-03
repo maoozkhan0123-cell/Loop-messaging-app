@@ -28,7 +28,7 @@ describe('chat image attachment preview', () => {
     setup()
     const trigger = screen.getByRole('button', { name: 'Preview screenshot.png' })
     expect(trigger.tagName).toBe('BUTTON')
-    fireEvent.click(trigger)
+    fireEvent.click(within(trigger).getByText('Preview'))
     const dialog = await screen.findByRole('dialog', { name: 'screenshot.png' })
     expect(dialog).toHaveAccessibleDescription(/Image preview inside chat/)
     expect(within(dialog).getByRole('img', { name: 'screenshot.png' })).toHaveAttribute('src', 'https://files.supabase.co/private/image.png?token=signed')

@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, memo } from 'react'
 import { formatMessageTime, formatShortTime, groupReactions, isImageMime, formatFileSize, cn } from '@/lib/utils'
 import { Avatar } from '@/components/ui/Avatar'
-import { Pencil, Trash2, Paperclip, Download, Check, ChevronRight, Plus, Play, Pause, Mic, Bookmark, Copy, Link2, ListPlus } from 'lucide-react'
+import { Pencil, Trash2, Paperclip, Download, Check, ChevronRight, Plus, Play, Pause, Mic, Bookmark, Copy, Link2, ListPlus, Maximize2 } from 'lucide-react'
 import { messagePermalink } from '@/lib/messageTask'
 import { confirmDialog } from '@/components/ui/ConfirmDialog'
 import { formatMessage } from '@/lib/formatMessage'
@@ -381,6 +381,7 @@ function ImageAttachment({ url, attachment }: { url: string; attachment: Attachm
     <div className="rounded-xl overflow-hidden border border-[#E5E7EB] max-w-xs group/img relative">
       <ImagePreview url={url} name={attachment.file_name}>
       <button type="button" aria-label={`Preview ${attachment.file_name}`} title="Open image preview" className="block max-w-full cursor-zoom-in text-left focus-visible:outline-2 focus-visible:outline-[#3589FA]">
+      <span aria-hidden="true" className="absolute left-1.5 top-1.5 z-[1] flex items-center gap-1 rounded-lg bg-black/60 px-2 py-1.5 text-[11px] font-medium text-white"><Maximize2 size={13} />Preview</span>
       {!loaded && !failed && (
         <div className="w-64 h-40 bg-[#F3F4F6] animate-pulse rounded-xl" />
       )}
