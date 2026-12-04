@@ -24,7 +24,7 @@ interface IconRailProps {
   compact?: boolean
 }
 
-const RAIL_BG = '#202024'
+const RAIL_BG = '#171936'
 
 export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false }: IconRailProps) {
   const pathname = usePathname()
@@ -322,7 +322,7 @@ function RailBtn({ icon: Icon, label, isActive, onClick, unreadCount = 0 }: Rail
             <path fill="currentColor" fillRule="evenodd" d="M11.1 3.55a1.5 1.5 0 0 1 1.8 0l7 5.25a1.1 1.1 0 0 1-.66 1.98H18.5v7.47A1.75 1.75 0 0 1 16.75 20H7.25a1.75 1.75 0 0 1-1.75-1.75v-7.47h-.74A1.1 1.1 0 0 1 4.1 8.8l7-5.25ZM10 12v4h4v-4h-4Z" clipRule="evenodd" />
           </svg>
         ) : <Icon size={24} strokeWidth={1.8} className={cn('transition-colors', isActive ? 'text-white' : 'text-white/85 group-hover:text-white')} />}
-        {unreadCount > 0 && <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold leading-none text-white ring-2 ring-[#202024]">{unreadCount > 99 ? '99+' : unreadCount}</span>}
+        {unreadCount > 0 && <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold leading-none text-white ring-2 ring-[#171936]">{unreadCount > 99 ? '99+' : unreadCount}</span>}
       </span>
       <span className={cn('max-w-full truncate text-[11px] leading-4', isActive ? 'font-bold text-white' : 'font-semibold text-white/85 group-hover:text-white')}>{label}</span>
     </button>
