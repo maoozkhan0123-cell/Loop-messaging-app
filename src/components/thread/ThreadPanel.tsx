@@ -7,6 +7,7 @@ import { Message } from '@/components/messages/Message'
 import { MessageList } from '@/components/messages/MessageList'
 import { MessageInput } from '@/components/messages/MessageInput'
 import type { Message as MessageType } from '@/types/database'
+import { ChatFileDropZone } from '@/components/messages/ChatFileDropZone'
 
 interface ThreadPanelProps {
   message: MessageType
@@ -24,7 +25,7 @@ export function ThreadPanel({ message, channelId, currentUserId, onClose, onCrea
   const getMessage = useCallback(() => queryClient.getQueryData<InfiniteData<MessageType[]>>(['messages', channelId, null])?.pages.flat().find((item) => item.id === message.id) ?? message, [queryClient, channelId, message])
   const currentMessage = useSyncExternalStore(subscribe, getMessage, () => message)
   return (
-    <div className="flex min-w-0 w-full flex-col h-full border-l border-[var(--ui-border)] bg-[#F8F9FA]">
+    <ChatFileDropZone className="flex min-w-0 w-full flex-col h-full border-l border-[var(--ui-border)] bg-[var(--surface-subtle)]">
       {/* Header */}
       <div className="flex items-center justify-between px-4 h-12 border-b border-[var(--ui-border)] flex-shrink-0 bg-[var(--surface)]">
         <div className="flex items-center gap-2">
@@ -74,6 +75,6 @@ export function ThreadPanel({ message, channelId, currentUserId, onClose, onCrea
         parentId={message.id}
         placeholder="Reply..."
       />
-    </div>
+    </ChatFileDropZone>
   )
 }

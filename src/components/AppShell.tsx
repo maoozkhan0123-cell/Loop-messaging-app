@@ -16,6 +16,7 @@ import { createClient } from '@/lib/supabase/client'
 import * as Dialog from '@radix-ui/react-dialog'
 import { usePreferences } from '@/hooks/usePreferences'
 import { resolvePresenceStatus } from '@/lib/presence'
+import { ChatFileDropZone } from '@/components/messages/ChatFileDropZone'
 
 interface MobileNavContextType {
   mobileMenuOpen: boolean
@@ -113,7 +114,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <MobileNavContext.Provider
       value={{ mobileMenuOpen, setMobileMenuOpen, toggleMobileMenu, closeMobileMenu }}
     >
-      <div className="flex h-dvh min-h-0 flex-col overflow-hidden" style={{ background: 'var(--app-bg)' }}>
+      <ChatFileDropZone className="flex h-dvh min-h-0 flex-col overflow-hidden" style={{ background: 'var(--app-bg)' }}>
         {/* ── Top toolbar: spans full width ── */}
         <Toolbar />
         <AssistantPanel />
@@ -199,7 +200,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {children}
           </div>
         </div>
-      </div>
+      </ChatFileDropZone>
     </MobileNavContext.Provider>
   )
 }

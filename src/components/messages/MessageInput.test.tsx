@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MessageInput } from './MessageInput'
+import { ChatFileDropZone } from './ChatFileDropZone'
 
 const mocks = vi.hoisted(() => ({
   upload: vi.fn(),
@@ -72,6 +73,20 @@ describe('message composer keyboard and attachment sending', () => {
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
+  })
+
+  it.each(['history', 'composer'])('attaches a file dropped on the %s once and sends it using Enter', async area => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(<QueryClientProvider client={client}><ChatFileDropZone><p>Conversation history</p><MessageInput channelId="channel-1" /></ChatFileDropZone></QueryClientProvider>)
+    const input = screen.getByRole('textbox')
+    const file = new File(['report'], 'dragged-report.pdf', { type: 'application/pdf' })
+    fireEvent.drop(area === 'history' ? screen.getByText('Conversation history') : input, { dataTransfer: { types: ['Files'], files: [file] } })
+    await waitFor(() => expect(input).toHaveFocus())
+    expect(screen.getAllByRole('button', { name: 'Remove dragged-report.pdf' })).toHaveLength(1)
+    expect(mocks.upload).toHaveBeenCalledTimes(1)
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await waitFor(() => expect(mocks.rpc).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Remove dragged-report.pdf' })).not.toBeInTheDocument())
   })
 
   it('preserves draft text while recording and sends the reviewed voice note with Enter', async () => {

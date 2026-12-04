@@ -20,6 +20,7 @@ import { usePreferences } from '@/hooks/usePreferences'
 import { appendMessage, bumpThreadReplyCount } from '@/hooks/useMessages'
 import { htmlToMarkdown, markdownToHtml } from '@/lib/richText'
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder'
+import { isFileDrag, useChatFileDropTarget } from './ChatFileDropZone'
 
 // About 8 lines of 14px text before the box starts scrolling.
 const MAX_INPUT_HEIGHT = 208
@@ -211,6 +212,7 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
     requestAnimationFrame(() => editorRef.current?.focus({ preventScroll: true }))
   }, [profile?.id, uploadFile])
 
+  const hasDropZone = useChatFileDropTarget(addFiles)
   const voice = useVoiceRecorder(file => addFiles([file]), setError)
   const isRecording = voice.phase === 'recording'
   const voiceBusy = voice.phase !== 'idle'
@@ -531,9 +533,10 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
   }
 
   // ── Drag & drop ────────────────────────────────────────────────────────────
-  const handleDragOver = (e: React.DragEvent) => { e.preventDefault(); setIsDragging(true) }
+  const handleDragOver = (e: React.DragEvent) => { if (hasDropZone || !isFileDrag(e.dataTransfer)) return; e.preventDefault(); setIsDragging(true) }
   const handleDragLeave = () => setIsDragging(false)
   const handleDrop = (e: React.DragEvent) => {
+    if (hasDropZone || !isFileDrag(e.dataTransfer)) return
     e.preventDefault(); setIsDragging(false)
     const files = Array.from(e.dataTransfer.files)
     if (files.length) addFiles(files)
