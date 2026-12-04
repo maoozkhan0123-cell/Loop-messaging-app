@@ -123,7 +123,6 @@ export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false, joins
           className={cn('mt-3 flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg transition-colors hover:bg-white/10', compact ? 'w-12' : 'mx-3 px-2')}
         >
           <Image src="/loop-mark.svg" alt="Loop" width={48} height={29} priority className="h-auto w-12 shrink-0" />
-          {!compact && <span className="text-[23px] font-semibold tracking-tight text-white">Loop</span>}
         </button>
 
       {/* Nav items */}
