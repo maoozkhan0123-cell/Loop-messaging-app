@@ -125,6 +125,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <IconRail
               onOpenSidebar={() => setSidebarOpen(true)}
               onCloseSidebar={() => setSidebarOpen(false)}
+              joinsSidebar={sidebarOpen}
             />
 
             <AnimatePresence initial={false}>
@@ -171,6 +172,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <div className="flex h-full min-w-0">
                     <IconRail
                       compact
+                      joinsSidebar
                       onOpenSidebar={() => {}}
                       onCloseSidebar={closeMobileMenu}
                     />

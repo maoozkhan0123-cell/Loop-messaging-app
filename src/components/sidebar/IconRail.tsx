@@ -22,11 +22,13 @@ interface IconRailProps {
   onCloseSidebar: () => void
   /** Slightly narrower rail for the mobile drawer. */
   compact?: boolean
+  /** Match the connected tab to the workspace sidebar when it is visible. */
+  joinsSidebar?: boolean
 }
 
 const RAIL_BG = '#171936'
 
-export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false }: IconRailProps) {
+export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false, joinsSidebar = false }: IconRailProps) {
   const pathname = usePathname()
   const router = useRouter()
   const { closeMobileMenu } = useMobileNav()
@@ -61,6 +63,7 @@ export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false }: Ico
 
   const isHome = pathname === '/' || pathname === '/dashboard'
   const isMessages = pathname === '/messages' || pathname.startsWith('/dm/') || pathname.startsWith('/channel/')
+  const panelBackground = pathname === '/files' || isMessages ? 'var(--surface)' : 'var(--app-bg)'
 
   const statusColor =
     profile?.status === 'online' ? '#36D7AE'
@@ -110,7 +113,7 @@ export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false }: Ico
   return (
     <aside
       className="relative z-20 flex shrink-0 flex-col items-center"
-      style={{ width: compact ? 70 : 80, background: RAIL_BG, height: '100%', paddingBottom: 12 }}
+      style={{ width: compact ? 70 : 80, background: RAIL_BG, height: '100%', paddingBottom: 12, '--rail-tab': joinsSidebar ? '#20234A' : panelBackground, '--rail-active-fg': joinsSidebar ? '#ffffff' : 'var(--foreground)', '--rail-active-icon': joinsSidebar ? '#ffffff' : 'var(--link)' } as React.CSSProperties}
     >
       {/* Workspace logo */}
         <button
@@ -314,17 +317,21 @@ function RailBtn({ icon: Icon, label, isActive, onClick, unreadCount = 0 }: Rail
       aria-current={isActive ? 'page' : undefined}
       aria-label={unreadLabel}
       title={unreadLabel}
-      className="group flex min-h-[66px] w-full shrink-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-white focus-visible:outline-offset-[-3px]"
+      className={cn('group relative flex min-h-[66px] shrink-0 flex-col items-center justify-center gap-1 px-1 py-1 focus-visible:outline-offset-[-3px]', isActive ? 'ml-2 w-[calc(100%_-_8px)] rounded-l-2xl bg-[var(--rail-tab)] text-[var(--rail-active-fg)]' : 'w-full rounded-lg text-white')}
     >
-      <span className={cn('relative flex h-10 w-11 items-center justify-center rounded-xl transition-colors', isActive ? 'bg-white/20' : 'group-hover:bg-white/10')}>
+      {isActive && <>
+        <span aria-hidden="true" className="pointer-events-none absolute -top-4 right-0 h-4 w-4" style={{ background: 'radial-gradient(circle at 0 0, transparent calc(1rem - 0.5px), var(--rail-tab) 1rem)' }} />
+        <span aria-hidden="true" className="pointer-events-none absolute -bottom-4 right-0 h-4 w-4" style={{ background: 'radial-gradient(circle at 0 100%, transparent calc(1rem - 0.5px), var(--rail-tab) 1rem)' }} />
+      </>}
+      <span className={cn('relative flex h-10 w-11 items-center justify-center rounded-xl transition-colors', !isActive && 'group-hover:bg-white/10')}>
         {isActive && label === 'Home' ? (
-          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" className="text-white">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" className="text-[var(--rail-active-icon)]">
             <path fill="currentColor" fillRule="evenodd" d="M11.1 3.55a1.5 1.5 0 0 1 1.8 0l7 5.25a1.1 1.1 0 0 1-.66 1.98H18.5v7.47A1.75 1.75 0 0 1 16.75 20H7.25a1.75 1.75 0 0 1-1.75-1.75v-7.47h-.74A1.1 1.1 0 0 1 4.1 8.8l7-5.25ZM10 12v4h4v-4h-4Z" clipRule="evenodd" />
           </svg>
-        ) : <Icon size={24} strokeWidth={1.8} className={cn('transition-colors', isActive ? 'text-white' : 'text-white/85 group-hover:text-white')} />}
+        ) : <Icon size={24} strokeWidth={1.8} className={cn('transition-colors', isActive ? 'text-[var(--rail-active-icon)]' : 'text-white/85 group-hover:text-white')} />}
         {unreadCount > 0 && <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold leading-none text-white ring-2 ring-[#171936]">{unreadCount > 99 ? '99+' : unreadCount}</span>}
       </span>
-      <span className={cn('max-w-full truncate text-[11px] leading-4', isActive ? 'font-bold text-white' : 'font-semibold text-white/85 group-hover:text-white')}>{label}</span>
+      <span className={cn('max-w-full truncate text-[11px] leading-4', isActive ? 'font-bold text-[var(--rail-active-fg)]' : 'font-semibold text-white/85 group-hover:text-white')}>{label}</span>
     </button>
   )
 }
