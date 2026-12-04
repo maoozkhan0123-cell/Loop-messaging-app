@@ -1,6 +1,6 @@
 {
   "name": "loop-desktop",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Loop desktop application by Bytechsol LLC",
   "author": "Bytechsol LLC",
   "private": true,
@@ -31,7 +31,14 @@
       ],
       "artifactName": "Loop-Setup.${ext}"
     },
-    "publish": [{ "provider": "github", "owner": "maoozkhan0123-cell", "repo": "Loop-messaging-app", "releaseType": "release" }],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "maoozkhan0123-cell",
+        "repo": "Loop-messaging-app",
+        "releaseType": "release"
+      }
+    ],
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
