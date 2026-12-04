@@ -24,25 +24,25 @@ export function ThreadPanel({ message, channelId, currentUserId, onClose, onCrea
   const getMessage = useCallback(() => queryClient.getQueryData<InfiniteData<MessageType[]>>(['messages', channelId, null])?.pages.flat().find((item) => item.id === message.id) ?? message, [queryClient, channelId, message])
   const currentMessage = useSyncExternalStore(subscribe, getMessage, () => message)
   return (
-    <div className="flex min-w-0 w-full flex-col h-full border-l border-[#E5E7EB] bg-[#F8F9FA]">
+    <div className="flex min-w-0 w-full flex-col h-full border-l border-[var(--ui-border)] bg-[#F8F9FA]">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 h-12 border-b border-[#E5E7EB] flex-shrink-0 bg-white">
+      <div className="flex items-center justify-between px-4 h-12 border-b border-[var(--ui-border)] flex-shrink-0 bg-[var(--surface)]">
         <div className="flex items-center gap-2">
-          <CornerUpRight size={14} className="text-[#6B7280]" />
-          <h2 className="text-sm font-semibold text-[#111827]">Thread</h2>
+          <CornerUpRight size={14} className="text-[var(--muted-foreground)]" />
+          <h2 className="text-sm font-semibold text-[var(--foreground)]">Thread</h2>
         </div>
         <button
           type="button"
           aria-label="Close thread"
           onClick={onClose}
-          className="p-1 rounded hover:bg-[#F3F4F6] text-[#6B7280] hover:text-[#111827] transition-colors"
+          className="p-1 rounded hover:bg-[var(--surface-muted)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
         >
           <X size={16} />
         </button>
       </div>
 
       {/* Root message */}
-      <div className="px-0 py-2 border-b border-[#E5E7EB] bg-white">
+      <div className="px-0 py-2 border-b border-[var(--ui-border)] bg-[var(--surface)]">
         <Message
           message={currentMessage}
           channelId={channelId}
@@ -52,7 +52,7 @@ export function ThreadPanel({ message, channelId, currentUserId, onClose, onCrea
         />
       </div>
 
-      <div className="text-xs font-medium text-[#6B7280] px-4 py-2 border-b border-[#E5E7EB]">
+      <div className="text-xs font-medium text-[var(--muted-foreground)] px-4 py-2 border-b border-[var(--ui-border)]">
         {(currentMessage.reply_count ?? 0)} {currentMessage.reply_count === 1 ? 'reply' : 'replies'}
       </div>
 

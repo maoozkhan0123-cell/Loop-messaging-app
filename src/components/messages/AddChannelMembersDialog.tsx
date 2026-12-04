@@ -130,7 +130,7 @@ export function AddChannelMembersDialog({ channelId, channelName, open, onOpenCh
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
             {memberIds === null ? (
-              <div className="grid place-items-center py-10"><Loader2 size={20} className="animate-spin text-[var(--primary)]" /></div>
+              <div className="grid place-items-center py-10"><Loader2 size={20} className="animate-spin text-[var(--link)]" /></div>
             ) : tab === 'members' ? (
               members.length ? members.map((profile) => {
                 const self = profile.id === currentUserId

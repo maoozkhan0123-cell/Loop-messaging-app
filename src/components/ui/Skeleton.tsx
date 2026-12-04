@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils'
 
 export function Skeleton({ className }: { className?: string }) {
   return (
-    <div className={cn('animate-pulse rounded bg-[#F3F4F6]', className)} />
+    <div className={cn('animate-pulse rounded bg-[var(--surface-muted)]', className)} />
   )
 }
 

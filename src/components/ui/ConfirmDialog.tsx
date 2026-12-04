@@ -49,7 +49,7 @@ export function ConfirmDialogHost() {
           className="fixed left-1/2 top-1/2 z-[201] w-[min(92vw,400px)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[var(--ui-border)] bg-[var(--surface)] p-5 text-[var(--foreground)] shadow-2xl outline-none"
         >
           <div className="flex gap-3.5">
-            <span className={`grid h-10 w-10 flex-shrink-0 place-items-center rounded-full ${danger ? 'bg-red-50 text-red-600' : 'bg-[var(--primary-soft)] text-[var(--primary)]'}`}>
+            <span className={`grid h-10 w-10 flex-shrink-0 place-items-center rounded-full ${danger ? 'bg-red-50 text-red-600' : 'bg-[var(--primary-soft)] text-[var(--link)]'}`}>
               <AlertTriangle size={18} />
             </span>
             <div className="min-w-0 pt-0.5">

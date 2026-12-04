@@ -143,7 +143,7 @@ export function AttachmentSection({ attachments, onUpload, onRemove }: Attachmen
       <div className="mb-3 flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 id="attachments-heading" className="flex items-center gap-2 text-sm font-semibold">
-            <Paperclip size={15} className="text-[var(--primary)]" /> Attachments
+            <Paperclip size={15} className="text-[var(--link)]" /> Attachments
           </h2>
           <p className="mt-0.5 text-[11px] text-[var(--muted-foreground)]">Stored locally in this browser · 10 MB maximum</p>
         </div>
@@ -193,7 +193,7 @@ export function AttachmentSection({ attachments, onUpload, onRemove }: Attachmen
                 type="button"
                 onClick={(event) => void openPreview(attachment, event.currentTarget)}
                 disabled={openingId === attachment.id}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary)] disabled:opacity-60"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--primary-soft)] text-[var(--link)] disabled:opacity-60"
                 aria-label={`Preview ${attachment.name}`}
               >
                 {openingId === attachment.id
@@ -225,7 +225,7 @@ export function AttachmentSection({ attachments, onUpload, onRemove }: Attachmen
 
       {dragging && (
         <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center rounded-xl border-2 border-dashed border-[var(--primary)] bg-[var(--surface)]/95 text-center shadow-lg" aria-hidden="true">
-          <div><Upload size={24} className="mx-auto text-[var(--primary)]" /><strong className="mt-2 block text-xs">Drop to add files</strong></div>
+          <div><Upload size={24} className="mx-auto text-[var(--link)]" /><strong className="mt-2 block text-xs">Drop to add files</strong></div>
         </div>
       )}
 
@@ -259,11 +259,11 @@ export function AttachmentSection({ attachments, onUpload, onRemove }: Attachmen
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={preview.url} alt={preview.attachment.name} className="max-h-[calc(90dvh-7rem)] max-w-full rounded-lg object-contain shadow-sm" />
                 ) : preview.attachment.mimeType === 'application/pdf' ? (
-                  <iframe src={preview.url} title={`Preview of ${preview.attachment.name}`} className="h-[calc(90dvh-7rem)] min-h-96 w-full rounded-lg bg-white" />
+                  <iframe src={preview.url} title={`Preview of ${preview.attachment.name}`} className="h-[calc(90dvh-7rem)] min-h-96 w-full rounded-lg bg-[var(--surface)]" />
                 ) : (
                   <div className="grid min-h-56 place-items-center p-8 text-center">
                     <div>
-                      <FileText size={38} className="mx-auto text-[var(--primary)]" />
+                      <FileText size={38} className="mx-auto text-[var(--link)]" />
                       <p className="mt-3 text-sm font-semibold">Preview is not available for this file type.</p>
                       <button type="button" onClick={() => void download(preview.attachment)} className="mt-4 rounded-md bg-[var(--primary)] px-3 py-2 text-xs font-semibold text-white">Download file</button>
                     </div>

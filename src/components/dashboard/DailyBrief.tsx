@@ -15,7 +15,7 @@ export function DailyBrief({ userId, className }: { userId: string; className?: 
   return <section aria-labelledby={headingId} aria-busy={isGenerating} className={cn('min-w-0 rounded-2xl border border-[var(--ui-border)] bg-[var(--surface)] p-4 text-[var(--foreground)] shadow-sm', className)}>
     <header className="flex flex-wrap items-start justify-between gap-3">
       <div className="flex min-w-0 flex-1 basis-48 items-start gap-2.5">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]"><Bot size={17} aria-hidden="true" /></span>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--primary-soft)] text-[var(--link)]"><Bot size={17} aria-hidden="true" /></span>
         <div className="min-w-0"><h2 id={headingId} className="text-base font-semibold">Today’s brief</h2><p className="mt-0.5 text-xs text-[var(--muted-foreground)]">Your priorities, deadlines and unread discussions.</p></div>
       </div>
       <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -66,9 +66,9 @@ function BriefCount({ label, count, attention }: { label: string; count: number 
 function BriefLinks({ title, items, empty }: { title: string; items: DailyBriefLink[]; empty: string }) {
   return <div className="min-w-0"><h3 className="mb-2 text-xs font-semibold">{title}</h3>{items.length ? <ul className="space-y-2">{items.map(item => <li key={`${item.kind}-${item.id}`}>
     <Link href={item.href} className="group flex min-w-0 items-start gap-2 rounded-lg border border-[var(--ui-border)] px-3 py-2.5 transition hover:border-[var(--primary)] hover:bg-[var(--primary-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">
-      <span className="mt-0.5 shrink-0 text-[var(--primary)]">{item.kind === 'channel' ? <MessageSquare size={14} aria-hidden="true" /> : item.kind === 'event' ? <CalendarDays size={14} aria-hidden="true" /> : <CheckSquare size={14} aria-hidden="true" />}</span>
+      <span className="mt-0.5 shrink-0 text-[var(--link)]">{item.kind === 'channel' ? <MessageSquare size={14} aria-hidden="true" /> : item.kind === 'event' ? <CalendarDays size={14} aria-hidden="true" /> : <CheckSquare size={14} aria-hidden="true" />}</span>
       <span className="min-w-0 flex-1"><span className="block break-words text-xs font-semibold">{item.title}</span><span className="mt-0.5 block break-words text-[11px] text-[var(--muted-foreground)]">{item.detail}</span></span>
-      <ArrowUpRight size={13} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--muted-foreground)] group-hover:text-[var(--primary)]" />
+      <ArrowUpRight size={13} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--muted-foreground)] group-hover:text-[var(--link)]" />
     </Link>
   </li>)}</ul> : <p className="text-xs text-[var(--muted-foreground)]">{empty}</p>}</div>
 }

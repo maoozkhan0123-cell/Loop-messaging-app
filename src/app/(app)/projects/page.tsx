@@ -40,7 +40,7 @@ export default function ProjectsPage() {
   return (
     <Suspense
       fallback={(
-        <div className="flex h-full flex-1 items-center justify-center bg-[#FAFAFA] text-sm text-[#71717A]">
+        <div className="flex h-full flex-1 items-center justify-center bg-[var(--surface-subtle)] text-sm text-[var(--muted-foreground)]">
           Loading project board...
         </div>
       )}
@@ -210,9 +210,9 @@ function ProjectsPageContent() {
   return (
     <div className="min-h-0 min-w-0 flex-1 flex flex-col h-full bg-[var(--app-bg)] overflow-hidden">
       {/* Top Header */}
-      {!showOverview && <header className="bg-white border-b border-[#E4E4E7] px-4 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4 flex-shrink-0 z-10 shadow-2xs">
+      {!showOverview && <header className="bg-[var(--surface)] border-b border-[var(--ui-border)] px-4 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4 flex-shrink-0 z-10 shadow-2xs">
         <div className="flex items-center gap-2.5 sm:gap-3">
-          <button type="button" onClick={() => handleBoardChange('')} className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-2 text-xs font-semibold text-[var(--primary)] hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"><ChevronLeft size={15} />All projects</button>
+          <button type="button" onClick={() => handleBoardChange('')} className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-2 text-xs font-semibold text-[var(--link)] hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"><ChevronLeft size={15} />All projects</button>
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-black flex items-center justify-center text-white shadow-sm flex-shrink-0">
             <Kanban size={18} />
           </div>
@@ -222,7 +222,7 @@ function ProjectsPageContent() {
                 aria-label="Select project"
                 value={activeBoardId || ''}
                 onChange={(e) => handleBoardChange(e.target.value)}
-                className="text-base sm:text-lg font-bold text-[#000000] bg-transparent focus:outline-none cursor-pointer border border-transparent hover:border-[#E4E4E7] rounded-lg px-1 sm:px-2 py-0.5 transition-colors max-w-[145px] sm:max-w-[240px] truncate"
+                className="text-base sm:text-lg font-bold text-[var(--foreground)] bg-transparent focus:outline-none cursor-pointer border border-transparent hover:border-[var(--ui-border)] rounded-lg px-1 sm:px-2 py-0.5 transition-colors max-w-[145px] sm:max-w-[240px] truncate"
               >
                 {boards.length === 0 && <option value="">No Project Boards</option>}
                 {boards.map((b) => (
@@ -232,7 +232,7 @@ function ProjectsPageContent() {
                 ))}
               </select>
             </div>
-            <p className="text-xs text-[#71717A] hidden sm:block">
+            <p className="text-xs text-[var(--muted-foreground)] hidden sm:block">
               {currentBoard?.description || 'Track team tasks and project progress'}
             </p>
           </div>
@@ -242,19 +242,19 @@ function ProjectsPageContent() {
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
           {/* Search bar */}
           <div className="relative flex-1 sm:flex-none">
-            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#A1A1AA]" />
+            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]" />
             <input
               type="text"
               placeholder="Search tasks..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-8 pr-3 py-1.5 text-xs bg-[#F4F4F5] border border-[#E4E4E7] rounded-lg w-full sm:w-48 focus:outline-none focus:border-[#000000] focus:bg-white transition-all"
+              className="pl-8 pr-3 py-1.5 text-xs bg-[var(--surface-muted)] border border-[var(--ui-border)] rounded-lg w-full sm:w-48 focus:outline-none focus:border-[#000000] focus:bg-[var(--surface)] transition-all"
             />
           </div>
 
           {/* Priority filter */}
-          <div className="flex items-center gap-1.5 bg-[#F4F4F5] border border-[#E4E4E7] rounded-lg px-2.5 py-1 text-xs text-[#27272A]">
-            <Filter size={13} className="text-[#A1A1AA]" />
+          <div className="flex items-center gap-1.5 bg-[var(--surface-muted)] border border-[var(--ui-border)] rounded-lg px-2.5 py-1 text-xs text-[var(--foreground)]">
+            <Filter size={13} className="text-[var(--muted-foreground)]" />
             <select
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
@@ -274,7 +274,7 @@ function ProjectsPageContent() {
           <button
             type="button"
             onClick={() => setShowNewBoardModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#000000] bg-white hover:bg-[#F4F4F5] border border-[#E4E4E7] rounded-lg transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[var(--foreground)] bg-[var(--surface)] hover:bg-[var(--surface-muted)] border border-[var(--ui-border)] rounded-lg transition-colors cursor-pointer"
           >
             <Plus size={14} /> New Board
           </button>
@@ -300,7 +300,7 @@ function ProjectsPageContent() {
         {(showOverview ? catalogError : boardError) ? (
           <div role="alert" className="flex h-full flex-col items-center justify-center gap-3 text-sm text-[var(--muted-foreground)]"><p>Unable to load your projects. Please try again.</p><button type="button" onClick={() => void refetchProjects()} className="rounded-lg bg-[var(--primary)] px-4 py-2 font-semibold text-white">Try again</button></div>
         ) : (showOverview ? isCatalogLoading : isLoading) ? (
-          <div className="h-full flex items-center justify-center text-[#9CA3AF] text-sm gap-2">
+          <div className="h-full flex items-center justify-center text-[var(--muted-foreground)] text-sm gap-2">
             <div className="w-5 h-5 border-2 border-[#1E40AF] border-t-transparent rounded-full animate-spin" />
             {showOverview ? 'Loading projects...' : 'Loading project board...'}
           </div>
@@ -311,11 +311,11 @@ function ProjectsPageContent() {
         ) : boards.length === 0 ? (
           /* Empty state */
           <div className="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto px-4">
-            <div className="w-16 h-16 rounded-2xl bg-[#EFF6FF] flex items-center justify-center text-[#1E40AF] mb-4">
+            <div className="w-16 h-16 rounded-2xl bg-[var(--primary-soft)] flex items-center justify-center text-[var(--link)] mb-4">
               <Kanban size={32} />
             </div>
-            <h3 className="text-lg font-bold text-[#0D1F31] mb-1">No Project Boards Yet</h3>
-            <p className="text-sm text-[#6B7280] mb-6">
+            <h3 className="text-lg font-bold text-[var(--foreground)] mb-1">No Project Boards Yet</h3>
+            <p className="text-sm text-[var(--muted-foreground)] mb-6">
               Create your first project board to track tasks, assign team members, and monitor progress.
             </p>
             <button
@@ -346,13 +346,13 @@ function ProjectsPageContent() {
                   onDragOver={(event) => { event.preventDefault(); setDragOverColumnId(col.id) }}
                   onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setDragOverColumnId(null) }}
                   onDrop={(event) => { event.preventDefault(); void handleDrop(col.id) }}
-                  className={`w-72 sm:w-80 flex-shrink-0 flex flex-col max-h-full rounded-2xl border shadow-xs transition-all ${dragOverColumnId === col.id ? 'bg-[#EAF7FC] border-[#289ED8] ring-2 ring-[#289ED8]/15' : 'bg-[#F2F7FB] border-[#DDE8F2]'}`}
+                  className={`w-72 sm:w-80 flex-shrink-0 flex flex-col max-h-full rounded-2xl border shadow-xs transition-all ${dragOverColumnId === col.id ? 'bg-[var(--primary-soft)] border-[#289ED8] ring-2 ring-[#289ED8]/15' : 'bg-[var(--surface-subtle)] border-[var(--ui-border)]'}`}
                 >
                   {/* Column Header */}
-                  <div className="p-3.5 flex items-center justify-between border-b border-[#E2E8F0] bg-white/60 rounded-t-2xl">
+                  <div className="p-3.5 flex items-center justify-between border-b border-[var(--ui-border)] bg-white/60 rounded-t-2xl">
                     <div className="flex items-center gap-2">
-                      <h4 className="text-sm font-bold text-[#0D1F31]">{col.name}</h4>
-                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#E2E8F0] text-[#475569]">
+                      <h4 className="text-sm font-bold text-[var(--foreground)]">{col.name}</h4>
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--surface-muted)] text-[var(--secondary-foreground)]">
                         {colTasks.length}
                       </span>
                     </div>
@@ -363,7 +363,7 @@ function ProjectsPageContent() {
                         setTargetColumnId(col.id)
                         setShowNewTaskModal(true)
                       }}
-                      className="p-1 rounded-lg text-[#64748B] hover:text-[#0D1F31] hover:bg-white/80 transition-colors"
+                      className="p-1 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--surface)]/80 transition-colors"
                       title="Add task to column"
                     >
                       <Plus size={16} />
@@ -373,7 +373,7 @@ function ProjectsPageContent() {
                   {/* Task Cards Container */}
                   <div className="flex-1 p-3 overflow-y-auto space-y-3">
                     {colTasks.length === 0 ? (
-                      <div className="py-8 text-center text-xs text-[#94A3B8] border-2 border-dashed border-[#CBD5E1] rounded-xl">
+                      <div className="py-8 text-center text-xs text-[var(--muted-foreground)] border-2 border-dashed border-[var(--control-border)] rounded-xl">
                         No tasks here
                       </div>
                     ) : (
@@ -387,7 +387,7 @@ function ProjectsPageContent() {
                             onDragStart={(event) => { setDraggedTaskId(task.id); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', task.id) }}
                             onDragEnd={() => { setDraggedTaskId(null); setDragOverColumnId(null) }}
                             onClick={() => openTask(task)}
-                            className={`group bg-white p-4 rounded-xl border border-[#DDE8F2] shadow-xs hover:shadow-md hover:border-[#A9D5E9] transition-all cursor-grab active:cursor-grabbing relative ${draggedTaskId === task.id ? 'opacity-45 scale-[.98]' : ''}`}
+                            className={`group bg-[var(--surface)] p-4 rounded-xl border border-[var(--ui-border)] shadow-xs hover:shadow-md hover:border-[#A9D5E9] transition-all cursor-grab active:cursor-grabbing relative ${draggedTaskId === task.id ? 'opacity-45 scale-[.98]' : ''}`}
                           >
                             {/* Priority Badge & Card Header */}
                             <div className="flex items-center justify-between mb-2">
@@ -412,7 +412,7 @@ function ProjectsPageContent() {
                                       const prevCol = columns[columns.findIndex((c) => c.id === col.id) - 1]
                                       moveTask({ taskId: task.id, targetColumnId: prevCol.id, newPosition: 0 })
                                     }}
-                                    className="p-1 rounded text-[#94A3B8] hover:text-[#0D1F31] hover:bg-[#F1F5F9]"
+                                    className="p-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--surface-muted)]"
                                     title="Move Left"
                                   >
                                     <ChevronLeft size={14} />
@@ -426,7 +426,7 @@ function ProjectsPageContent() {
                                       const nextCol = columns[columns.findIndex((c) => c.id === col.id) + 1]
                                       moveTask({ taskId: task.id, targetColumnId: nextCol.id, newPosition: 0 })
                                     }}
-                                    className="p-1 rounded text-[#94A3B8] hover:text-[#0D1F31] hover:bg-[#F1F5F9]"
+                                    className="p-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--surface-muted)]"
                                     title="Move Right"
                                   >
                                     <ChevronRight size={14} />
@@ -437,23 +437,23 @@ function ProjectsPageContent() {
 
                             <TaskCardSummary task={task} className="mb-2" />
                             {/* Task Title */}
-                            <h5 className="text-xs font-bold text-[#0D1F31] mb-1 line-clamp-2">
+                            <h5 className="text-xs font-bold text-[var(--foreground)] mb-1 line-clamp-2">
                               {task.title}
                             </h5>
 
                             {/* Task Description Preview */}
                             {task.description && (
-                              <p className="text-[11px] text-[#64748B] mb-3 line-clamp-2 leading-relaxed">
+                              <p className="text-[11px] text-[var(--muted-foreground)] mb-3 line-clamp-2 leading-relaxed">
                                 {task.description}
                               </p>
                             )}
 
                             {/* Card Footer: Metadata */}
-                            <div className="flex items-center justify-between pt-2 border-t border-[#F1F5F9] text-[11px] text-[#64748B]">
+                            <div className="flex items-center justify-between pt-2 border-t border-[var(--ui-border)] text-[11px] text-[var(--muted-foreground)]">
                               <div className="flex items-center gap-2">
                                 {task.due_date && (
-                                  <span className="flex items-center gap-1 text-[#475569] font-medium">
-                                    <Calendar size={12} className="text-[#94A3B8]" />
+                                  <span className="flex items-center gap-1 text-[var(--secondary-foreground)] font-medium">
+                                    <Calendar size={12} className="text-[var(--muted-foreground)]" />
                                     {parseCalendarDate(task.due_date)?.toLocaleDateString(undefined, {
                                       month: 'short',
                                       day: 'numeric'
@@ -463,7 +463,7 @@ function ProjectsPageContent() {
 
                                 {(task.comments_count || 0) > 0 && (
                                   <span className="flex items-center gap-1">
-                                    <MessageSquare size={12} className="text-[#94A3B8]" />
+                                    <MessageSquare size={12} className="text-[var(--muted-foreground)]" />
                                     {task.comments_count}
                                   </span>
                                 )}
@@ -484,7 +484,7 @@ function ProjectsPageContent() {
             <button
               type="button"
               onClick={() => setShowNewColumnModal(true)}
-              className="w-72 flex-shrink-0 p-4 rounded-2xl border-2 border-dashed border-[#CBD5E1] text-[#64748B] hover:text-[#0D1F31] hover:border-[#94A3B8] flex items-center justify-center gap-2 text-sm font-semibold transition-colors bg-white/40 cursor-pointer"
+              className="w-72 flex-shrink-0 p-4 rounded-2xl border-2 border-dashed border-[var(--control-border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[#94A3B8] flex items-center justify-center gap-2 text-sm font-semibold transition-colors bg-white/40 cursor-pointer"
             >
               <Plus size={18} /> Add Column
             </button>
@@ -495,43 +495,43 @@ function ProjectsPageContent() {
       {/* MODAL: New Board */}
       {showNewBoardModal && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[#E5E7EB]">
+          <div className="bg-[var(--surface)] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[var(--ui-border)]">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-bold text-[#0D1F31]">Create New Project Board</h3>
+              <h3 className="text-base font-bold text-[var(--foreground)]">Create New Project Board</h3>
               <button
                 onClick={() => setShowNewBoardModal(false)}
-                className="text-[#9CA3AF] hover:text-[#0D1F31]"
+                className="text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
               >
                 <X size={18} />
               </button>
             </div>
             <form onSubmit={handleCreateBoard} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#4B5563] mb-1">Board Name *</label>
+                <label className="block text-xs font-semibold text-[var(--secondary-foreground)] mb-1">Board Name *</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Mobile App Redesign"
                   value={newBoardName}
                   onChange={(e) => setNewBoardName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-[#E5E7EB] rounded-lg focus:outline-none focus:border-[#3B82F6]"
+                  className="w-full px-3 py-2 text-xs border border-[var(--ui-border)] rounded-lg focus:outline-none focus:border-[#3B82F6]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#4B5563] mb-1">Description</label>
+                <label className="block text-xs font-semibold text-[var(--secondary-foreground)] mb-1">Description</label>
                 <textarea
                   placeholder="Brief overview of this board's goals..."
                   rows={3}
                   value={newBoardDesc}
                   onChange={(e) => setNewBoardDesc(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-[#E5E7EB] rounded-lg focus:outline-none focus:border-[#3B82F6]"
+                  className="w-full px-3 py-2 text-xs border border-[var(--ui-border)] rounded-lg focus:outline-none focus:border-[#3B82F6]"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowNewBoardModal(false)}
-                  className="px-3.5 py-1.5 text-xs font-semibold text-[#4B5563] hover:bg-[#F3F4F6] rounded-lg"
+                  className="px-3.5 py-1.5 text-xs font-semibold text-[var(--secondary-foreground)] hover:bg-[var(--surface-muted)] rounded-lg"
                 >
                   Cancel
                 </button>
@@ -550,33 +550,33 @@ function ProjectsPageContent() {
       {/* MODAL: New Column */}
       {showNewColumnModal && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-[#E5E7EB]">
+          <div className="bg-[var(--surface)] rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-[var(--ui-border)]">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-bold text-[#0D1F31]">Add Column</h3>
+              <h3 className="text-base font-bold text-[var(--foreground)]">Add Column</h3>
               <button
                 onClick={() => setShowNewColumnModal(false)}
-                className="text-[#9CA3AF] hover:text-[#0D1F31]"
+                className="text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
               >
                 <X size={18} />
               </button>
             </div>
             <form onSubmit={handleCreateColumn} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#4B5563] mb-1">Column Name *</label>
+                <label className="block text-xs font-semibold text-[var(--secondary-foreground)] mb-1">Column Name *</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. QA Testing"
                   value={newColName}
                   onChange={(e) => setNewColName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-[#E5E7EB] rounded-lg focus:outline-none focus:border-[#3B82F6]"
+                  className="w-full px-3 py-2 text-xs border border-[var(--ui-border)] rounded-lg focus:outline-none focus:border-[#3B82F6]"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowNewColumnModal(false)}
-                  className="px-3.5 py-1.5 text-xs font-semibold text-[#4B5563] hover:bg-[#F3F4F6] rounded-lg"
+                  className="px-3.5 py-1.5 text-xs font-semibold text-[var(--secondary-foreground)] hover:bg-[var(--surface-muted)] rounded-lg"
                 >
                   Cancel
                 </button>

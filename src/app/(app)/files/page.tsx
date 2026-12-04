@@ -71,13 +71,13 @@ export default function FilesPage() {
   counts.other = (files ?? []).length - counts.images - counts.documents
 
   return (
-      <div className="flex min-h-0 flex-1 min-w-0 flex-col h-full bg-white">
+      <div className="flex min-h-0 flex-1 min-w-0 flex-col h-full bg-[var(--surface)]">
       {/* Header */}
-      <div className="border-b border-[#DDE8F2] px-4 sm:px-6 pt-4 sm:pt-5 pb-0 flex-shrink-0 bg-[#F8FBFD]">
+      <div className="border-b border-[var(--ui-border)] px-4 sm:px-6 pt-4 sm:pt-5 pb-0 flex-shrink-0 bg-[var(--surface-subtle)]">
         <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div><h1 className="text-[20px] sm:text-[22px] font-bold text-[#101828]">Files</h1><p className="mt-0.5 text-xs text-[#667085]">Browse and share files across your workspace.</p></div>
+          <div><h1 className="text-[20px] sm:text-[22px] font-bold text-[var(--foreground)]">Files</h1><p className="mt-0.5 text-xs text-[var(--muted-foreground)]">Browse and share files across your workspace.</p></div>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <select value={uploadChannelId} onChange={(event) => setUploadChannelId(event.target.value)} className="h-9 min-w-0 max-w-52 rounded-lg border border-[#D6E2EC] bg-white px-2.5 text-xs text-[#344054] outline-none focus:border-[#289ED8]" aria-label="Upload destination">
+            <select value={uploadChannelId} onChange={(event) => setUploadChannelId(event.target.value)} className="h-9 min-w-0 max-w-52 rounded-lg border border-[var(--ui-border)] bg-[var(--surface)] px-2.5 text-xs text-[var(--secondary-foreground)] outline-none focus:border-[#289ED8]" aria-label="Upload destination">
               <option value="" disabled>Select destination…</option>
               {availableChannels.map((channel) => <option key={channel.id} value={channel.id}>{channelLabel(channel)}</option>)}
             </select>
@@ -96,8 +96,8 @@ export default function FilesPage() {
               className={cn(
                 'flex items-center justify-center sm:justify-start gap-1.5 h-9 px-3 sm:px-4 text-[13px] font-medium border-b-2 transition-all capitalize min-w-0',
                 filter === tab
-                  ? 'text-[#289ED8] border-[#289ED8]'
-                  : 'text-[#6B7280] border-transparent hover:text-[#1D1C1D]'
+                  ? 'text-[var(--link)] border-[#289ED8]'
+                  : 'text-[var(--muted-foreground)] border-transparent hover:text-[var(--foreground)]'
               )}
             >
               {tab === 'images' && <ImageIcon size={13} />}
@@ -106,7 +106,7 @@ export default function FilesPage() {
               {tab}
               <span className={cn(
                 'ml-0.5 text-[11px] px-1.5 py-0.5 rounded-full',
-                filter === tab ? 'bg-[#EAF7FC] text-[#289ED8]' : 'bg-[#F3F4F6] text-[#9CA3AF]'
+                filter === tab ? 'bg-[var(--primary-soft)] text-[var(--link)]' : 'bg-[var(--surface-muted)] text-[var(--muted-foreground)]'
               )}>
                 {counts[tab]}
               </span>
@@ -116,18 +116,18 @@ export default function FilesPage() {
       </div>
 
       {/* Search bar */}
-      <div className="px-4 sm:px-6 py-3 border-b border-[#F3F4F6] flex-shrink-0 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-1 basis-44 items-center gap-2 h-9 px-3 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] max-w-sm focus-within:border-[#3589FA] focus-within:bg-white transition-colors">
-          <Search size={14} className="text-[#9CA3AF] flex-shrink-0" />
+      <div className="px-4 sm:px-6 py-3 border-b border-[var(--ui-border)] flex-shrink-0 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 basis-44 items-center gap-2 h-9 px-3 rounded-lg border border-[var(--ui-border)] bg-[var(--surface-subtle)] max-w-sm focus-within:border-[#3589FA] focus-within:bg-[var(--surface)] transition-colors">
+          <Search size={14} className="text-[var(--muted-foreground)] flex-shrink-0" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search files…"
             aria-label="Search files"
-            className="flex-1 text-[13px] bg-transparent focus:outline-none text-[#111827] placeholder-[#9CA3AF] min-w-0"
+            className="flex-1 text-[13px] bg-transparent focus:outline-none text-[var(--foreground)] placeholder-[#9CA3AF] min-w-0"
           />
           {search && (
-            <button type="button" onClick={() => setSearch('')} aria-label="Clear file search" className="text-[#9CA3AF] hover:text-[#6B7280]">
+            <button type="button" onClick={() => setSearch('')} aria-label="Clear file search" className="text-[var(--muted-foreground)] hover:text-[var(--muted-foreground)]">
               <X size={13} />
             </button>
           )}
@@ -141,18 +141,18 @@ export default function FilesPage() {
           <div className="w-6 h-6 border-2 border-[#3589FA] border-t-transparent rounded-full animate-spin" />
         </div>
       ) : isError ? (
-        <div className="flex-1 flex items-center justify-center px-4"><div className="max-w-md text-center"><div className="w-14 h-14 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-3"><FileText size={24} /></div><p className="text-[15px] font-semibold text-[#374151]">Files could not be loaded</p><p className="text-xs text-[#9CA3AF] mt-1 mb-4">{error instanceof Error ? error.message : 'Please check your connection and try again.'}</p><button type="button" onClick={() => void refetch()} disabled={isFetching} className="h-9 px-4 rounded-lg bg-[#3589FA] text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-60"><RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} />Retry</button></div></div>
+        <div className="flex-1 flex items-center justify-center px-4"><div className="max-w-md text-center"><div className="w-14 h-14 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-3"><FileText size={24} /></div><p className="text-[15px] font-semibold text-[var(--secondary-foreground)]">Files could not be loaded</p><p className="text-xs text-[var(--muted-foreground)] mt-1 mb-4">{error instanceof Error ? error.message : 'Please check your connection and try again.'}</p><button type="button" onClick={() => void refetch()} disabled={isFetching} className="h-9 px-4 rounded-lg bg-[var(--primary)] text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-60"><RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} />Retry</button></div></div>
       ) : filtered.length === 0 ? (
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center px-4">
-            <div className="w-16 h-16 rounded-2xl bg-[#F3F4F6] flex items-center justify-center mx-auto mb-3">
-              <FileText size={28} className="text-[#D1D5DB]" />
+            <div className="w-16 h-16 rounded-2xl bg-[var(--surface-muted)] flex items-center justify-center mx-auto mb-3">
+              <FileText size={28} className="text-[var(--muted-foreground)]" />
             </div>
-            <p className="text-[15px] font-semibold text-[#374151] mb-1">No files found</p>
-            <p className="text-[13px] text-[#9CA3AF]">
+            <p className="text-[15px] font-semibold text-[var(--secondary-foreground)] mb-1">No files found</p>
+            <p className="text-[13px] text-[var(--muted-foreground)]">
               {search ? `No files match "${search}"` : 'Files shared in your channels will appear here.'}
             </p>
-            {!search && <button type="button" onClick={() => router.push('/people')} className="mt-4 h-9 px-4 rounded-lg bg-[#3589FA] text-white text-sm font-semibold">Open a conversation</button>}
+            {!search && <button type="button" onClick={() => router.push('/people')} className="mt-4 h-9 px-4 rounded-lg bg-[var(--primary)] text-white text-sm font-semibold">Open a conversation</button>}
           </div>
         </div>
       ) : workView === 'gantt' ? (
@@ -162,7 +162,7 @@ export default function FilesPage() {
         </div>
       ) : (
         <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4">
-          <p className="text-[11px] font-semibold text-[#9CA3AF] uppercase tracking-wider mb-3">
+          <p className="text-[11px] font-semibold text-[var(--muted-foreground)] uppercase tracking-wider mb-3">
             {filtered.length} file{filtered.length !== 1 ? 's' : ''}
           </p>
           <div className="flex flex-col gap-1.5">
@@ -175,40 +175,40 @@ export default function FilesPage() {
               return (
                 <div
                   key={file.id}
-                  className="flex items-center gap-3 p-3 rounded-xl border border-transparent hover:border-[#E5E7EB] hover:bg-[#F9FAFB] transition-all group"
+                  className="flex items-center gap-3 p-3 rounded-xl border border-transparent hover:border-[var(--ui-border)] hover:bg-[var(--surface-subtle)] transition-all group"
                 >
                   {/* Thumbnail / icon */}
                   {isImg && url ? (
-                    <a href={url} target="_blank" rel="noopener noreferrer" className="w-12 h-12 rounded-lg overflow-hidden border border-[#E5E7EB] flex-shrink-0 hover:opacity-90 transition-opacity">
+                    <a href={url} target="_blank" rel="noopener noreferrer" className="w-12 h-12 rounded-lg overflow-hidden border border-[var(--ui-border)] flex-shrink-0 hover:opacity-90 transition-opacity">
                       {/* Signed storage URLs are short-lived and should not be cached by an image optimizer. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={url} alt={file.file_name} className="w-full h-full object-cover" />
                     </a>
                   ) : (
-                    <div className="w-12 h-12 rounded-lg bg-[#EBF5FF] flex items-center justify-center flex-shrink-0">
-                      <FileText size={20} className="text-[#3589FA]" />
+                    <div className="w-12 h-12 rounded-lg bg-[var(--primary-soft)] flex items-center justify-center flex-shrink-0">
+                      <FileText size={20} className="text-[var(--link)]" />
                     </div>
                   )}
 
                   {/* Info */}
                   <div className="flex-1 min-w-0">
-                    <p className="text-[13px] font-semibold text-[#111827] truncate">{file.file_name}</p>
+                    <p className="text-[13px] font-semibold text-[var(--foreground)] truncate">{file.file_name}</p>
                     {!url && <span className="text-[11px] text-amber-700">File link unavailable</span>}
                     <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                      <span className="text-[11px] text-[#9CA3AF]">{formatFileSize(file.size_bytes)}</span>
-                      <span className="text-[#D1D5DB] text-[11px]">·</span>
-                      <span className="text-[11px] text-[#9CA3AF]">{isOwn ? 'You' : (file.uploader_name || 'Team member')}</span>
+                      <span className="text-[11px] text-[var(--muted-foreground)]">{formatFileSize(file.size_bytes)}</span>
+                      <span className="text-[var(--muted-foreground)] text-[11px]">·</span>
+                      <span className="text-[11px] text-[var(--muted-foreground)]">{isOwn ? 'You' : (file.uploader_name || 'Team member')}</span>
                       {file.channel_name && (
                         <>
-                          <span className="text-[#D1D5DB] text-[11px]">·</span>
-                          <span className="flex items-center gap-0.5 text-[11px] text-[#9CA3AF]">
+                          <span className="text-[var(--muted-foreground)] text-[11px]">·</span>
+                          <span className="flex items-center gap-0.5 text-[11px] text-[var(--muted-foreground)]">
                             {isDM ? <MessageSquare size={10} /> : <Hash size={10} />}
                             {file.channel_name}
                           </span>
                         </>
                       )}
-                      <span className="text-[#D1D5DB] text-[11px]">·</span>
-                      <span className="text-[11px] text-[#9CA3AF]">
+                      <span className="text-[var(--muted-foreground)] text-[11px]">·</span>
+                      <span className="text-[11px] text-[var(--muted-foreground)]">
                         {format(new Date(file.message_created_at), 'MMM d, yyyy')}
                       </span>
                     </div>
@@ -218,12 +218,12 @@ export default function FilesPage() {
                   {url ? <a
                     href={url}
                     download={file.file_name}
-                    className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 w-9 h-9 flex items-center justify-center rounded-lg text-[#6B7280] hover:text-[#3589FA] hover:bg-[#EBF5FF] transition-all flex-shrink-0"
+                    className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 w-9 h-9 flex items-center justify-center rounded-lg text-[var(--muted-foreground)] hover:text-[var(--link)] hover:bg-[var(--primary-soft)] transition-all flex-shrink-0"
                     title="Download"
                   >
                     <Download size={16} />
-                  </a> : <button type="button" onClick={() => void refetch()} title="Retry file link" aria-label={`Retry link for ${file.file_name}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[#6B7280] hover:bg-[#EBF5FF]"><RefreshCw size={16} /></button>}
-                  {file.channel_id && <button type="button" title="Open conversation" onClick={() => router.push(`${isDM ? '/dm' : '/channel'}/${file.channel_id}`)} className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 w-9 h-9 flex items-center justify-center rounded-lg text-[#6B7280] hover:text-[#3589FA] hover:bg-[#EBF5FF] transition-all flex-shrink-0"><ExternalLink size={15} /></button>}
+                  </a> : <button type="button" onClick={() => void refetch()} title="Retry file link" aria-label={`Retry link for ${file.file_name}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--primary-soft)]"><RefreshCw size={16} /></button>}
+                  {file.channel_id && <button type="button" title="Open conversation" onClick={() => router.push(`${isDM ? '/dm' : '/channel'}/${file.channel_id}`)} className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 w-9 h-9 flex items-center justify-center rounded-lg text-[var(--muted-foreground)] hover:text-[var(--link)] hover:bg-[var(--primary-soft)] transition-all flex-shrink-0"><ExternalLink size={15} /></button>}
                 </div>
               )
             })}
@@ -233,7 +233,7 @@ export default function FilesPage() {
 
       {pendingFiles.length > 0 && selectedUploadChannel && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#101828]/45 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget && !uploadBusy) setPendingFiles([]) }}>
-          <div className="w-full max-w-lg rounded-2xl bg-white p-2 shadow-2xl">
+          <div className="w-full max-w-lg rounded-2xl bg-[var(--surface)] p-2 shadow-2xl">
             <FileUpload channelId={selectedUploadChannel.id} destinationLabel={channelLabel(selectedUploadChannel)} files={pendingFiles} onClose={() => { if (!uploadBusy) setPendingFiles([]) }} onBusyChange={setUploadBusy} onComplete={() => { setPendingFiles([]); void refetch() }} />
           </div>
         </div>

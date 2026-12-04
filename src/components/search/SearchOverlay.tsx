@@ -16,7 +16,7 @@ function highlightMatch(text: string, query: string): React.ReactNode {
   return (
     <>
       {text.slice(0, idx)}
-      <mark className="bg-yellow-100 text-[#111827] rounded px-0.5">{text.slice(idx, idx + query.length)}</mark>
+      <mark className="bg-yellow-100 text-[var(--foreground)] rounded px-0.5">{text.slice(idx, idx + query.length)}</mark>
       {text.slice(idx + query.length)}
     </>
   )
@@ -71,8 +71,8 @@ export function SearchOverlay() {
           <Dialog.Title className="sr-only">Search messages</Dialog.Title>
           <Dialog.Description className="sr-only">Search messages in conversations you can access. Enter at least two characters.</Dialog.Description>
           {/* Search input */}
-          <div className="flex items-center gap-3 px-4 border-b border-[#E5E7EB] flex-shrink-0">
-            <Search size={16} className="text-[#9CA3AF] flex-shrink-0" />
+          <div className="flex items-center gap-3 px-4 border-b border-[var(--ui-border)] flex-shrink-0">
+            <Search size={16} className="text-[var(--muted-foreground)] flex-shrink-0" />
             <input
               autoFocus
               type="search"
@@ -83,7 +83,7 @@ export function SearchOverlay() {
               className="min-w-0 flex-1 bg-transparent py-4 text-sm focus:outline-none placeholder-[#9CA3AF]"
             />
             {query && (
-              <button type="button" aria-label="Clear search" onClick={() => setQuery('')} className="text-[#9CA3AF] hover:text-[#6B7280]">
+              <button type="button" aria-label="Clear search" onClick={() => setQuery('')} className="text-[var(--muted-foreground)] hover:text-[var(--muted-foreground)]">
                 <X size={14} />
               </button>
             )}
@@ -93,28 +93,28 @@ export function SearchOverlay() {
           {/* Results */}
           <div className="flex-1 overflow-y-auto">
             {!canSearch && (
-              <div className="flex items-center justify-center h-32 text-sm text-[#9CA3AF]">
+              <div className="flex items-center justify-center h-32 text-sm text-[var(--muted-foreground)]">
                 {trimmedQuery ? 'Type at least 2 characters to search' : 'Type to search messages'}
               </div>
             )}
 
             {searching && (
-              <div className="flex items-center justify-center h-32 text-sm text-[#9CA3AF]">
+              <div className="flex items-center justify-center h-32 text-sm text-[var(--muted-foreground)]">
                 Searching...
               </div>
             )}
 
-            {canSearch && !searching && error && <div role="alert" className="flex min-h-32 flex-col items-center justify-center gap-3 p-4 text-sm"><p>Search could not be completed.</p><button type="button" onClick={() => void refetch()} className="rounded-lg border border-[var(--ui-border)] px-3 py-2 font-semibold text-[var(--primary)]">Try again</button></div>}
+            {canSearch && !searching && error && <div role="alert" className="flex min-h-32 flex-col items-center justify-center gap-3 p-4 text-sm"><p>Search could not be completed.</p><button type="button" onClick={() => void refetch()} className="rounded-lg border border-[var(--ui-border)] px-3 py-2 font-semibold text-[var(--link)]">Try again</button></div>}
 
             {canSearch && !searching && !error && results?.length === 0 && (
-              <div className="flex flex-col items-center justify-center h-32 text-sm text-[#9CA3AF]">
+              <div className="flex flex-col items-center justify-center h-32 text-sm text-[var(--muted-foreground)]">
                 <p>No results for &quot;{query}&quot;</p>
               </div>
             )}
 
             {canSearch && !searching && !error && results && results.length > 0 && (
               <div className="py-2">
-                <p className="px-4 py-2 text-xs font-semibold text-[#9CA3AF] uppercase tracking-wider">
+                <p className="px-4 py-2 text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">
                   {results.length} result{results.length !== 1 ? 's' : ''}
                 </p>
                 {results.map((msg) => (
@@ -122,7 +122,7 @@ export function SearchOverlay() {
                     key={msg.id}
                     onClick={() => navigateToMessage(msg)}
                     disabled={!msg.channels}
-                    className="w-full flex items-start gap-3 px-4 py-3 hover:bg-[#F9FAFB] text-left transition-colors border-b border-[#F3F4F6] last:border-0"
+                    className="w-full flex items-start gap-3 px-4 py-3 hover:bg-[var(--surface-subtle)] text-left transition-colors border-b border-[var(--ui-border)] last:border-0"
                   >
                     <Avatar
                       src={msg.profiles?.avatar_url}
@@ -132,13 +132,13 @@ export function SearchOverlay() {
                     />
                     <div className="flex-1 min-w-0">
                       <div className="mb-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="text-sm font-semibold text-[#111827]">
+                        <span className="text-sm font-semibold text-[var(--foreground)]">
                           {msg.profiles?.display_name ?? 'Unknown'}
                         </span>
-                        <span className="text-xs text-[#9CA3AF]">
+                        <span className="text-xs text-[var(--muted-foreground)]">
                           {formatMessageTime(msg.created_at)}
                         </span>
-                        <span className="flex items-center gap-1 text-xs text-[#9CA3AF] ml-auto">
+                        <span className="flex items-center gap-1 text-xs text-[var(--muted-foreground)] ml-auto">
                           {msg.channels?.type === 'dm' || msg.channels?.type === 'group_dm' ? (
                             <MessageSquare size={11} />
                           ) : (
@@ -147,7 +147,7 @@ export function SearchOverlay() {
                           {msg.channels?.name ?? 'DM'}
                         </span>
                       </div>
-                      <p className="text-sm text-[#374151] line-clamp-2 message-body">
+                      <p className="text-sm text-[var(--secondary-foreground)] line-clamp-2 message-body">
                         {highlightMatch(msg.body ?? '', query)}
                       </p>
                     </div>

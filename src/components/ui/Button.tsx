@@ -10,11 +10,11 @@ const buttonVariants = cva(
       variant: {
         default:     'bg-gradient-to-r from-[#2B3990] to-[#289ED8] text-white hover:brightness-105 shadow-sm',
         teal:        'bg-[#36D7AE] text-[#132A42] hover:bg-[#28BF99]',
-        secondary:   'bg-[#F3F4F6] text-[#111827] hover:bg-[#E5E7EB]',
-        ghost:       'text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111827]',
+        secondary:   'bg-[var(--surface-muted)] text-[var(--foreground)] hover:bg-[var(--ui-border)]',
+        ghost:       'text-[var(--muted-foreground)] hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]',
         destructive: 'bg-red-600 text-white hover:bg-red-700',
-        outline:     'border border-[#E5E7EB] bg-white text-[#111827] hover:bg-[#F9FAFB]',
-        link:        'text-[#289ED8] underline-offset-4 hover:text-[#2B3990] hover:underline',
+        outline:     'border border-[var(--ui-border)] bg-[var(--surface)] text-[var(--foreground)] hover:bg-[var(--surface-subtle)]',
+        link:        'text-[var(--link)] underline-offset-4 hover:text-[#2B3990] hover:underline',
       },
       size: {
         sm: 'h-7 px-2.5 text-xs',

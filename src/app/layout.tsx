@@ -3,6 +3,7 @@ import './globals.css'
 import { Providers } from '@/components/Providers'
 import { Toaster } from '@/components/ui/Toaster'
 import { ConfirmDialogHost } from '@/components/ui/ConfirmDialog'
+import { THEME_BOOTSTRAP } from '@/lib/themeBootstrap'
 
 export const metadata: Metadata = {
   title: 'Loop — Team Communication & Work Management',
@@ -17,7 +18,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} /></head>
       <body suppressHydrationWarning>
         <Providers>
           <Toaster>{children}</Toaster>

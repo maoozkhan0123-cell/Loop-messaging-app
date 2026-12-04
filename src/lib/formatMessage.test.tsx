@@ -23,9 +23,12 @@ describe('formatMessage', () => {
   })
 
   it('highlights @mentions, and mentions of the reader differently', () => {
-    const out = render(<div>{formatMessage('Hi @Ali Khan and @Sara, mail a@Bytechsol.com', { me: 'Sara' })}</div>).container.innerHTML
-    expect(out).toContain('text-[#1D6FD6]">@Ali Khan</span>')
-    expect(out).toContain('bg-amber-100')
+    const container = render(<div>{formatMessage('Hi @Ali Khan and @Sara, mail a@Bytechsol.com', { me: 'Sara' })}</div>).container
+    const out = container.innerHTML
+    const mentions = container.querySelectorAll('span')
+    expect(mentions).toHaveLength(2)
+    expect(mentions[0]).toHaveTextContent('@Ali Khan')
+    expect(mentions[0].className).not.toBe(mentions[1].className)
     expect(out).toContain('>@Sara</span>')
     expect(out).not.toContain('>@Bytechsol.com</span>')
   })

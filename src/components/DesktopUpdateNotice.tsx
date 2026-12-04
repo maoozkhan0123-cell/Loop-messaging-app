@@ -33,12 +33,12 @@ export function DesktopUpdateNotice() {
 
   if (!visible) return null
   return (
-    <aside role="status" aria-label="Desktop update available" className="fixed bottom-4 right-4 z-[250] max-w-sm rounded-xl border border-blue-200 bg-white p-4 text-sm text-slate-800 shadow-xl">
+    <aside role="status" aria-label="Desktop update available" className="fixed bottom-4 right-4 z-[250] max-w-sm rounded-xl border border-blue-200 bg-[var(--surface)] p-4 text-sm text-[var(--foreground)] shadow-xl">
       <p className="font-semibold">Update your Loop desktop app</p>
-      <p className="mt-1 text-xs text-slate-600">Get the Loop app icon, voice notes, and automatic desktop updates. Install this update once.</p>
+      <p className="mt-1 text-xs text-[var(--secondary-foreground)]">Get the Loop app icon, voice notes, and automatic desktop updates. Install this update once.</p>
       <div className="mt-3 flex items-center gap-3">
         <a href={DOWNLOAD_URL} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-blue-500 px-3 py-2 text-xs font-semibold text-white">Download update</a>
-        <button type="button" onClick={() => setVisible(false)} className="text-xs text-slate-500">Later</button>
+        <button type="button" onClick={() => setVisible(false)} className="text-xs text-[var(--muted-foreground)]">Later</button>
       </div>
     </aside>
   )

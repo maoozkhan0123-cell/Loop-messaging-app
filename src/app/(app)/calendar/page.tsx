@@ -20,7 +20,7 @@ type CalendarItem = { id: string; title: string; at: Date; kind: 'company' | 'in
 
 const KIND_STYLE: Record<CalendarItem['kind'], string> = {
   company: 'bg-amber-100 text-amber-800',
-  invite: 'bg-[var(--primary-soft)] text-[var(--primary)]',
+  invite: 'bg-[var(--primary-soft)] text-[var(--link)]',
   task: 'bg-rose-50 text-rose-700',
 }
 
@@ -161,7 +161,7 @@ function EventCard({ item, meId, busy, onRsvp, onDelete }: { item: WorkspaceEven
   const company = item.visibility === 'company'
   return <article className="rounded-2xl border border-[var(--ui-border)] bg-[var(--surface)] p-4 shadow-sm">
     <div className="flex gap-4">
-      <div className={cn('flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl', company ? 'bg-amber-100 text-amber-800' : 'bg-[var(--primary-soft)] text-[var(--primary)]')}>
+      <div className={cn('flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl', company ? 'bg-amber-100 text-amber-800' : 'bg-[var(--primary-soft)] text-[var(--link)]')}>
         <span className="text-[10px] font-bold uppercase">{format(new Date(item.starts_at), 'MMM')}</span>
         <strong className="text-xl leading-none">{format(new Date(item.starts_at), 'd')}</strong>
       </div>
@@ -176,13 +176,13 @@ function EventCard({ item, meId, busy, onRsvp, onDelete }: { item: WorkspaceEven
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]">
           <span className="flex items-center gap-1"><Clock size={12}/>{format(new Date(item.starts_at), 'p')}–{format(new Date(item.ends_at), 'p')}{item.recurrence !== 'none' && ` · repeats ${item.recurrence}`}</span>
           {item.location && <span className="flex items-center gap-1"><MapPin size={12}/>{item.location}</span>}
-          {item.meeting_url && /^https?:\/\//i.test(item.meeting_url) && <a className="flex items-center gap-1 text-[var(--primary)] hover:underline" href={item.meeting_url} target="_blank" rel="noreferrer"><Video size={12}/>Join meeting</a>}
+          {item.meeting_url && /^https?:\/\//i.test(item.meeting_url) && <a className="flex items-center gap-1 text-[var(--link)] hover:underline" href={item.meeting_url} target="_blank" rel="noreferrer"><Video size={12}/>Join meeting</a>}
         </div>
         {item.description && <p className="mt-2 text-sm text-[var(--muted-foreground)]">{item.description}</p>}
         <p className="mt-2 text-xs text-[var(--muted-foreground)]">{mine ? 'You organised this' : `Organised by ${item.creator?.display_name ?? 'a teammate'}`}</p>
         {!mine && meId && <div className="mt-3 flex flex-wrap gap-2">
           {(['accepted', 'maybe', 'declined'] as const).map((response) => <button key={response} type="button" disabled={busy} onClick={() => onRsvp(response)} aria-pressed={item.my_response === response}
-            className={cn('flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-semibold capitalize', item.my_response === response ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]' : 'border-[var(--ui-border)] hover:border-[var(--primary)]')}>
+            className={cn('flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-semibold capitalize', item.my_response === response ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--link)]' : 'border-[var(--ui-border)] hover:border-[var(--primary)]')}>
             {item.my_response === response && <Check size={12}/>}{response === 'accepted' ? 'Going' : response === 'declined' ? 'Not going' : 'Maybe'}
           </button>)}
         </div>}
@@ -218,7 +218,7 @@ function EventForm({ form, setForm, isAdmin, meId, error, isCreating, onSubmit, 
 
         {form.visibility === 'invite' && <div>
           <span className="flex items-center gap-1.5 text-sm font-semibold"><Users size={14}/>Invite people</span>
-          {invited.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{invited.map((person) => <span key={person.id} className="flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] py-0.5 pl-0.5 pr-2 text-xs font-semibold text-[var(--primary)]">
+          {invited.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{invited.map((person) => <span key={person.id} className="flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] py-0.5 pl-0.5 pr-2 text-xs font-semibold text-[var(--link)]">
             <Avatar src={person.avatar_url} name={person.display_name} size={20}/>{person.display_name}
             <button type="button" aria-label={`Remove ${person.display_name}`} onClick={() => setForm({ ...form, inviteeIds: form.inviteeIds.filter((id) => id !== person.id) })}><X size={12}/></button>
           </span>)}</div>}
@@ -248,7 +248,7 @@ function EventForm({ form, setForm, isAdmin, meId, error, isCreating, onSubmit, 
 function VisibilityOption({ active, disabled, onClick, icon, title, hint }: { active: boolean; disabled?: boolean; onClick: () => void; icon: React.ReactNode; title: string; hint: string }) {
   return <button type="button" disabled={disabled} onClick={onClick} aria-pressed={active}
     className={cn('flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50', active ? 'border-[var(--primary)] bg-[var(--primary-soft)]' : 'border-[var(--ui-border)] hover:border-[var(--primary)]')}>
-    <span className={cn('mt-0.5', active ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]')}>{icon}</span>
+    <span className={cn('mt-0.5', active ? 'text-[var(--link)]' : 'text-[var(--muted-foreground)]')}>{icon}</span>
     <span><span className="block text-sm font-semibold">{title}</span><span className="block text-xs font-normal text-[var(--muted-foreground)]">{hint}</span></span>
   </button>
 }

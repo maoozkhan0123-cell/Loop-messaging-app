@@ -211,7 +211,7 @@ export function Toolbar() {
         {showDropdown && allResults.length > 0 && (
           <div
             ref={dropdownRef}
-            className="absolute top-full left-0 right-0 mt-1.5 bg-white rounded-xl shadow-2xl border border-[#E5E7EB] overflow-hidden"
+            className="absolute top-full left-0 right-0 mt-1.5 bg-[var(--surface)] rounded-xl shadow-2xl border border-[var(--ui-border)] overflow-hidden"
           >
             {filteredChannels.length > 0 && (
               <ResultSection title="Channels">
@@ -222,13 +222,13 @@ export function Toolbar() {
                     onClick={() => void navigateTo({ kind: 'channel', channel: ch })}
                   >
                     {ch.type === 'private' ? (
-                      <Lock size={14} className="text-[#6B7280] flex-shrink-0" />
+                      <Lock size={14} className="text-[var(--muted-foreground)] flex-shrink-0" />
                     ) : (
-                      <Hash size={14} className="text-[#6B7280] flex-shrink-0" />
+                      <Hash size={14} className="text-[var(--muted-foreground)] flex-shrink-0" />
                     )}
-                    <span className="text-[13px] text-[#111827] font-medium truncate">{ch.name}</span>
+                    <span className="text-[13px] text-[var(--foreground)] font-medium truncate">{ch.name}</span>
                     {ch.topic && (
-                      <span className="text-[11px] text-[#9CA3AF] truncate ml-1 hidden sm:block">{ch.topic}</span>
+                      <span className="text-[11px] text-[var(--muted-foreground)] truncate ml-1 hidden sm:block">{ch.topic}</span>
                     )}
                   </ResultRow>
                 ))}
@@ -247,7 +247,7 @@ export function Toolbar() {
                       onClick={() => void navigateTo({ kind: 'dm', channel: ch })}
                     >
                       <Avatar src={other?.avatar_url} name={other?.display_name ?? ''} size={20} status={other?.status} />
-                      <span className="text-[13px] text-[#111827] font-medium truncate">{other?.display_name}</span>
+                      <span className="text-[13px] text-[var(--foreground)] font-medium truncate">{other?.display_name}</span>
                     </ResultRow>
                   )
                 })}
@@ -265,8 +265,8 @@ export function Toolbar() {
                       onClick={() => void navigateTo({ kind: 'person', profile: p })}
                     >
                       <Avatar src={p.avatar_url} name={p.display_name} size={20} status={p.status} />
-                      <span className="text-[13px] text-[#111827] font-medium truncate">{p.display_name}</span>
-                      <span className="text-[11px] text-[#9CA3AF] ml-auto flex-shrink-0">Open DM</span>
+                      <span className="text-[13px] text-[var(--foreground)] font-medium truncate">{p.display_name}</span>
+                      <span className="text-[11px] text-[var(--muted-foreground)] ml-auto flex-shrink-0">Open DM</span>
                     </ResultRow>
                   )
                 })}
@@ -285,10 +285,10 @@ export function Toolbar() {
                       isSelected={idx === selectedIdx}
                       onClick={() => void navigateTo({ kind: 'message', message: msg as { id: string; body: string | null; channel_id: string; channels?: { id: string; name: string | null; type: string } | null; profiles?: { display_name: string } | null } })}
                     >
-                      <MessageSquare size={14} className="text-[#6B7280] flex-shrink-0" />
+                      <MessageSquare size={14} className="text-[var(--muted-foreground)] flex-shrink-0" />
                       <div className="flex flex-col min-w-0 flex-1">
-                        <span className="text-[12px] text-[#111827] truncate">{msg.body}</span>
-                        <span className="text-[10px] text-[#9CA3AF]">{senderName} in #{channelName}</span>
+                        <span className="text-[12px] text-[var(--foreground)] truncate">{msg.body}</span>
+                        <span className="text-[10px] text-[var(--muted-foreground)]">{senderName} in #{channelName}</span>
                       </div>
                     </ResultRow>
                   )
@@ -296,7 +296,7 @@ export function Toolbar() {
               </ResultSection>
             )}
 
-            <div className="px-3 py-1.5 border-t border-[#F3F4F6] flex items-center gap-3 text-[10px] text-[#9CA3AF]">
+            <div className="px-3 py-1.5 border-t border-[var(--ui-border)] flex items-center gap-3 text-[10px] text-[var(--muted-foreground)]">
               <span>↑↓ Navigate</span>
               <span>↵ Open</span>
               <span>Esc Close</span>
@@ -306,8 +306,8 @@ export function Toolbar() {
 
         {/* Empty state when focused but no results */}
         {showDropdown && allResults.length === 0 && query && (
-          <div className="absolute top-full left-0 right-0 mt-1.5 bg-white rounded-xl shadow-2xl border border-[#E5E7EB] py-6 text-center">
-            <p className="text-[13px] text-[#9CA3AF]">No results for &ldquo;{query}&rdquo;</p>
+          <div className="absolute top-full left-0 right-0 mt-1.5 bg-[var(--surface)] rounded-xl shadow-2xl border border-[var(--ui-border)] py-6 text-center">
+            <p className="text-[13px] text-[var(--muted-foreground)]">No results for &ldquo;{query}&rdquo;</p>
           </div>
         )}
       </div>
@@ -329,7 +329,7 @@ export function Toolbar() {
 function ResultSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="px-3 pt-2.5 pb-0.5 text-[11px] font-semibold text-[#9CA3AF] uppercase tracking-wider">
+      <div className="px-3 pt-2.5 pb-0.5 text-[11px] font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">
         {title}
       </div>
       {children}
@@ -351,9 +351,9 @@ function ResultRow({
       type="button"
       onClick={onClick}
       className="flex items-center gap-2.5 w-full px-3 py-2 transition-colors text-left"
-      style={{ background: isSelected ? '#EBF0FC' : undefined }}
+      style={{ background: isSelected ? 'var(--primary-soft)' : undefined }}
       onMouseEnter={(e) => {
-        if (!isSelected) (e.currentTarget as HTMLElement).style.background = '#F3F4F6'
+        if (!isSelected) (e.currentTarget as HTMLElement).style.background = 'var(--surface-hover)'
       }}
       onMouseLeave={(e) => {
         if (!isSelected) (e.currentTarget as HTMLElement).style.background = ''

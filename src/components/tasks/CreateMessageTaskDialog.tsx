@@ -19,7 +19,7 @@ export function CreateMessageTaskDialog({ message, conversation, isDM, currentUs
       <Dialog.Description className="mt-2 text-sm text-[var(--muted-foreground)]">Choose a project and review the message before creating a task.</Dialog.Description>
       <Dialog.Close aria-label="Close task form" className="absolute right-3 top-3 rounded p-1"><X size={16} /></Dialog.Close>
       {isLoading ? <p role="status" className="mt-5 flex items-center gap-2 text-sm"><Loader2 size={16} className="animate-spin" />Loading projects…</p>
-        : <div className="mt-5"><p role="alert" className="text-sm">{error instanceof Error ? error.message : 'Projects could not be loaded.'}</p><button type="button" onClick={() => void refetch()} className="mt-3 text-sm font-semibold text-[var(--primary)]">Retry projects</button></div>}
+        : <div className="mt-5"><p role="alert" className="text-sm">{error instanceof Error ? error.message : 'Projects could not be loaded.'}</p><button type="button" onClick={() => void refetch()} className="mt-3 text-sm font-semibold text-[var(--link)]">Retry projects</button></div>}
     </Dialog.Content>
   </Dialog.Portal></Dialog.Root>
   return <CreateTaskDialog open onOpenChange={(open) => { if (!open) onClose() }}

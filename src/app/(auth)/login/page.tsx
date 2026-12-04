@@ -71,7 +71,7 @@ export default function LoginPage() {
     return (
       <PageShell>
         <div className="text-center py-6">
-          <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-5" style={{ background: '#EBF5FF' }}>
+          <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-5" style={{ background: 'var(--primary-soft)' }}>
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3589FA" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
           </div>
           <h2 className="mb-2 text-[22px] font-bold text-[var(--foreground)]">Check your email</h2>
@@ -82,7 +82,7 @@ export default function LoginPage() {
             type="button"
             onClick={() => { setMagicSent(false); setStep('email') }}
             className="text-[14px] font-semibold hover:underline"
-            style={{ color: '#1264A3' }}
+            style={{ color: 'var(--link)' }}
           >
             Back to sign in
           </button>
@@ -145,7 +145,7 @@ export default function LoginPage() {
 
           <p className="mt-7 text-center text-[13px] text-[var(--muted-foreground)]">
             Having trouble?{' '}
-            <Link href="/signup" className="font-medium hover:underline" style={{ color: '#1264A3' }}>
+            <Link href="/signup" className="font-medium hover:underline" style={{ color: 'var(--link)' }}>
               Create an account
             </Link>
           </p>
@@ -156,7 +156,7 @@ export default function LoginPage() {
             type="button"
             onClick={() => { setStep('email'); setError(null) }}
             className="flex items-center gap-1.5 text-[13px] mb-5 hover:underline"
-            style={{ color: '#1264A3' }}
+            style={{ color: 'var(--link)' }}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
             Back
@@ -175,7 +175,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleLogin} className="space-y-3">
             <div>
-              <div className="mb-1.5 flex items-center justify-between"><label className="block text-[13px] font-semibold text-[var(--foreground)]">Password</label><button type="button" onClick={handleForgotPassword} disabled={resetLoading} className="text-xs font-semibold text-[var(--primary)] hover:underline disabled:opacity-60">{resetLoading ? 'Sending…' : 'Forgot password?'}</button></div>
+              <div className="mb-1.5 flex items-center justify-between"><label className="block text-[13px] font-semibold text-[var(--foreground)]">Password</label><button type="button" onClick={handleForgotPassword} disabled={resetLoading} className="text-xs font-semibold text-[var(--link)] hover:underline disabled:opacity-60">{resetLoading ? 'Sending…' : 'Forgot password?'}</button></div>
               <div className="relative">
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -236,8 +236,8 @@ function PageShell({ children }: { children: React.ReactNode }) {
       <main className="auth-card w-full max-w-[430px] rounded-2xl border border-[var(--ui-border)] bg-[var(--surface-raised)] p-6 shadow-[var(--shadow-md)] sm:p-8">
         {/* Loop logo */}
         <div className="mb-8 flex justify-center">
-          <span className="inline-flex rounded-xl bg-white px-3 py-1.5 shadow-sm">
-            <Image src="/loop.svg" alt="Loop" width={198} height={88} priority />
+          <span className="inline-flex rounded-xl bg-[var(--surface)] px-3 py-1.5 shadow-sm">
+            <Image src="/loop-mark.svg" alt="Loop" width={102} height={60} priority />
           </span>
         </div>
 

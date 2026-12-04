@@ -117,7 +117,7 @@ export default function ProfilePage() {
   if (isLoading) {
     return (
       <div className="flex flex-1 items-center justify-center">
-        <Loader2 size={24} className="animate-spin text-[#3589FA]" />
+        <Loader2 size={24} className="animate-spin text-[var(--link)]" />
       </div>
     )
   }
@@ -126,20 +126,20 @@ export default function ProfilePage() {
   const currentName = displayName || profile?.display_name || 'User'
 
   return (
-    <div className="flex flex-1 flex-col bg-[#F8FAFB] min-h-0 overflow-y-auto">
+    <div className="flex flex-1 flex-col bg-[var(--app-bg)] min-h-0 overflow-y-auto">
 
       {/* ── Header ── */}
-      <div className="bg-white border-b border-[#E8EAED] flex items-center gap-3 px-6 h-[49px] flex-shrink-0">
+      <div className="bg-[var(--surface)] border-b border-[var(--ui-border)] flex items-center gap-3 px-6 h-[49px] flex-shrink-0">
         <button
           type="button"
           onClick={() => router.back()}
-          className="flex items-center gap-1.5 text-sm text-[#5F6368] hover:text-[#1A1A2E] transition-colors"
+          className="flex items-center gap-1.5 text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
         >
           <ArrowLeft size={16} />
           <span>Back</span>
         </button>
-        <div className="h-4 w-px bg-[#E8EAED]" />
-        <h1 className="text-[15px] font-semibold text-[#1A1A2E]">Profile & Settings</h1>
+        <div className="h-4 w-px bg-[var(--ui-border)]" />
+        <h1 className="text-[15px] font-semibold text-[var(--foreground)]">Profile & Settings</h1>
       </div>
 
       {/* ── Content ── */}
@@ -147,7 +147,7 @@ export default function ProfilePage() {
         <div className="w-full max-w-lg">
 
           {/* Avatar section */}
-          <div className="bg-white rounded-2xl border border-[#E8EAED] shadow-sm p-6 mb-4">
+          <div className="bg-[var(--surface)] rounded-2xl border border-[var(--ui-border)] shadow-sm p-6 mb-4">
             <div className="flex items-center gap-5">
               {/* Avatar with upload overlay */}
               <div className="relative flex-shrink-0 group">
@@ -170,12 +170,12 @@ export default function ProfilePage() {
               </div>
 
               <div className="flex-1 min-w-0">
-                <p className="font-semibold text-[#1A1A2E] text-[15px] truncate">{currentName}</p>
-                <p className="text-sm text-[#5F6368] truncate">{profile?.email}</p>
+                <p className="font-semibold text-[var(--foreground)] text-[15px] truncate">{currentName}</p>
+                <p className="text-sm text-[var(--muted-foreground)] truncate">{profile?.email}</p>
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="mt-2 text-xs font-medium text-[#3589FA] hover:text-[#2575E8] hover:underline transition-colors"
+                  className="mt-2 text-xs font-medium text-[var(--link)] hover:text-[var(--link)] hover:underline transition-colors"
                 >
                   Change photo
                 </button>
@@ -184,8 +184,8 @@ export default function ProfilePage() {
           </div>
 
           {/* Edit form */}
-          <form onSubmit={handleSave} className="bg-white rounded-2xl border border-[#E8EAED] shadow-sm p-6 space-y-5">
-            <h2 className="text-sm font-semibold text-[#1A1A2E] uppercase tracking-wide">Personal Info</h2>
+          <form onSubmit={handleSave} className="bg-[var(--surface)] rounded-2xl border border-[var(--ui-border)] shadow-sm p-6 space-y-5">
+            <h2 className="text-sm font-semibold text-[var(--foreground)] uppercase tracking-wide">Personal Info</h2>
 
             {error && (
               <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
@@ -195,7 +195,7 @@ export default function ProfilePage() {
 
             {/* Display name */}
             <div>
-              <label className="block text-xs font-medium text-[#374151] mb-1.5 flex items-center gap-1.5">
+              <label className="block text-xs font-medium text-[var(--secondary-foreground)] mb-1.5 flex items-center gap-1.5">
                 <User size={12} />
                 Display name
               </label>
@@ -205,13 +205,13 @@ export default function ProfilePage() {
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="Your name"
                 required
-                className="w-full h-9 px-3 text-sm border border-[#E8EAED] rounded-lg focus:outline-none focus:border-[#3589FA] transition-colors text-[#1A1A2E]"
+                className="w-full h-9 px-3 text-sm border border-[var(--ui-border)] rounded-lg focus:outline-none focus:border-[#3589FA] transition-colors text-[var(--foreground)]"
               />
             </div>
 
             {/* Job title */}
             <div>
-              <label className="block text-xs font-medium text-[#374151] mb-1.5 flex items-center gap-1.5">
+              <label className="block text-xs font-medium text-[var(--secondary-foreground)] mb-1.5 flex items-center gap-1.5">
                 <Briefcase size={12} />
                 Job title <span className="text-[#9AA0A6] font-normal">(optional)</span>
               </label>
@@ -220,13 +220,13 @@ export default function ProfilePage() {
                 value={jobTitle}
                 onChange={(e) => setJobTitle(e.target.value)}
                 placeholder="e.g. Software Engineer"
-                className="w-full h-9 px-3 text-sm border border-[#E8EAED] rounded-lg focus:outline-none focus:border-[#3589FA] transition-colors text-[#1A1A2E]"
+                className="w-full h-9 px-3 text-sm border border-[var(--ui-border)] rounded-lg focus:outline-none focus:border-[#3589FA] transition-colors text-[var(--foreground)]"
               />
             </div>
 
             {/* Status */}
             <div>
-              <label className="block text-xs font-medium text-[#374151] mb-1.5">Status</label>
+              <label className="block text-xs font-medium text-[var(--secondary-foreground)] mb-1.5">Status</label>
               <div className="flex gap-2">
                 {(['online', 'away', 'offline'] as const).map((s) => {
                   const color = s === 'online' ? '#36D7AE' : s === 'away' ? '#F59E0B' : '#9AA0A6'
@@ -238,8 +238,8 @@ export default function ProfilePage() {
                       className={cn(
                         'flex items-center gap-1.5 h-8 px-3 rounded-lg border text-sm font-medium transition-all capitalize',
                         status === s
-                          ? 'border-[#3589FA] bg-[#EBF5FF] text-[#3589FA]'
-                          : 'border-[#E8EAED] text-[#5F6368] hover:border-[#D1D5DB]'
+                          ? 'border-[#3589FA] bg-[var(--primary-soft)] text-[var(--link)]'
+                          : 'border-[var(--ui-border)] text-[var(--muted-foreground)] hover:border-[var(--control-border)]'
                       )}
                     >
                       <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: color }} />
@@ -251,12 +251,12 @@ export default function ProfilePage() {
             </div>
 
             {/* Save button */}
-            <div className="flex items-center justify-between pt-2 border-t border-[#F3F4F6]">
+            <div className="flex items-center justify-between pt-2 border-t border-[var(--ui-border)]">
               <button
                 type="submit"
                 disabled={uploading || updateProfile.isPending}
                 className="flex items-center gap-2 h-9 px-5 rounded-lg text-sm font-semibold text-white transition-colors disabled:opacity-60"
-                style={{ background: '#3589FA' }}
+                style={{ background: 'var(--primary)' }}
               >
                 {(uploading || updateProfile.isPending) && <Loader2 size={14} className="animate-spin" />}
                 {saved ? <><Check size={14} /> Saved!</> : 'Save changes'}
@@ -270,27 +270,27 @@ export default function ProfilePage() {
             </div>
           </form>
 
-          <section id="preferences" className="mt-4 bg-white rounded-2xl border border-[#E8EAED] shadow-sm overflow-hidden scroll-mt-4">
-            <div className="px-6 py-4 border-b border-[#F3F4F6]">
-              <h2 className="text-sm font-semibold text-[#1A1A2E]">Preferences & security</h2>
-              <p className="text-xs text-[#6B7280] mt-1">Control alerts and protect your company account.</p>
+          <section id="preferences" className="mt-4 bg-[var(--surface)] rounded-2xl border border-[var(--ui-border)] shadow-sm overflow-hidden scroll-mt-4">
+            <div className="px-6 py-4 border-b border-[var(--ui-border)]">
+              <h2 className="text-sm font-semibold text-[var(--foreground)]">Preferences & security</h2>
+              <p className="text-xs text-[var(--muted-foreground)] mt-1">Control alerts and protect your company account.</p>
             </div>
             <div className="divide-y divide-[#F3F4F6]">
-              <button type="button" onClick={notifications.toggle} className="w-full px-6 py-4 flex items-center gap-3 text-left hover:bg-[#F8FAFC] transition-colors">
-                <span className="w-9 h-9 rounded-lg bg-[#EFF6FF] text-[#3589FA] flex items-center justify-center"><Bell size={17} /></span>
-                <span className="flex-1"><span className="block text-sm font-semibold text-[#1A1A2E]">Desktop notifications</span><span className="block text-xs text-[#6B7280] mt-0.5">{notifications.permission === 'denied' ? 'Blocked in browser settings' : 'Alert me about new messages'}</span></span>
-                <span className={cn('relative w-10 h-6 rounded-full transition-colors', notifications.enabled ? 'bg-[#3589FA]' : 'bg-[#D1D5DB]')}><span className={cn('absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-all', notifications.enabled ? 'left-5' : 'left-1')} /></span>
+              <button type="button" onClick={notifications.toggle} className="w-full px-6 py-4 flex items-center gap-3 text-left hover:bg-[var(--surface-subtle)] transition-colors">
+                <span className="w-9 h-9 rounded-lg bg-[var(--primary-soft)] text-[var(--link)] flex items-center justify-center"><Bell size={17} /></span>
+                <span className="flex-1"><span className="block text-sm font-semibold text-[var(--foreground)]">Desktop notifications</span><span className="block text-xs text-[var(--muted-foreground)] mt-0.5">{notifications.permission === 'denied' ? 'Blocked in browser settings' : 'Alert me about new messages'}</span></span>
+                <span className={cn('relative w-10 h-6 rounded-full transition-colors', notifications.enabled ? 'bg-[var(--primary)]' : 'bg-[var(--ui-border)]')}><span className={cn('absolute top-1 w-4 h-4 bg-[var(--surface)] rounded-full shadow transition-all', notifications.enabled ? 'left-5' : 'left-1')} /></span>
               </button>
-              <button type="button" onClick={() => void handlePasswordReset()} className="w-full px-6 py-4 flex items-center gap-3 text-left hover:bg-[#F8FAFC] transition-colors">
+              <button type="button" onClick={() => void handlePasswordReset()} className="w-full px-6 py-4 flex items-center gap-3 text-left hover:bg-[var(--surface-subtle)] transition-colors">
                 <span className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><KeyRound size={17} /></span>
-                <span className="flex-1"><span className="block text-sm font-semibold text-[#1A1A2E]">Change password</span><span className="block text-xs text-[#6B7280] mt-0.5">Send a secure password reset link to your email</span></span>
+                <span className="flex-1"><span className="block text-sm font-semibold text-[var(--foreground)]">Change password</span><span className="block text-xs text-[var(--muted-foreground)] mt-0.5">Send a secure password reset link to your email</span></span>
                 <ShieldCheck size={18} className="text-emerald-500" />
               </button>
             </div>
           </section>
 
           {/* Sign out */}
-          <div className="mt-4 bg-white rounded-2xl border border-[#E8EAED] shadow-sm p-4">
+          <div className="mt-4 bg-[var(--surface)] rounded-2xl border border-[var(--ui-border)] shadow-sm p-4">
             <button
               type="button"
               onClick={handleSignOut}

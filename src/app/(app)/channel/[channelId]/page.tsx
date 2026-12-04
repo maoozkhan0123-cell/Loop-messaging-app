@@ -29,7 +29,7 @@ export default async function ChannelPage({ params }: PageProps) {
   if (channel.archived_at) {
     return (
       <div className="flex flex-1 items-center justify-center">
-        <p className="text-[#6B7280]">This channel has been archived.</p>
+        <p className="text-[var(--muted-foreground)]">This channel has been archived.</p>
       </div>
     )
   }

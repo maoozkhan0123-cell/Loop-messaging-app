@@ -578,30 +578,30 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
   return (
     <div className="relative px-3 sm:px-5 pb-3 sm:pb-5 flex-shrink-0">
       {mention && mentionMatches.length > 0 && (
-        <div role="listbox" aria-label="Mention someone" className="absolute bottom-full left-3 right-3 z-[210] mb-1 max-w-sm overflow-hidden rounded-xl border border-[#E5E7EB] bg-white py-1 shadow-xl sm:left-5">
-          <p className="px-3 pb-1 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-[#9CA3AF]">People in this conversation</p>
+        <div role="listbox" aria-label="Mention someone" className="absolute bottom-full left-3 right-3 z-[210] mb-1 max-w-sm overflow-hidden rounded-xl border border-[var(--ui-border)] bg-[var(--surface)] py-1 shadow-xl sm:left-5">
+          <p className="px-3 pb-1 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">People in this conversation</p>
           {mentionMatches.map((person, index) => (
             <button key={person.id} type="button" role="option" aria-selected={index === mention.index}
               onMouseDown={(event) => { event.preventDefault(); pickMention(person.display_name) }}
-              className={cn('flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm', index === mention.index ? 'bg-[#EBF5FF]' : 'hover:bg-[#F3F4F6]')}>
+              className={cn('flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm', index === mention.index ? 'bg-[var(--primary-soft)]' : 'hover:bg-[var(--surface-muted)]')}>
               <Avatar src={person.avatar_url} name={person.display_name} size={24} status={person.status} />
-              <span className="min-w-0 flex-1 truncate font-medium text-[#111827]">{person.display_name}</span>
-              <span className="truncate text-xs text-[#9CA3AF]">{person.job_title}</span>
+              <span className="min-w-0 flex-1 truncate font-medium text-[var(--foreground)]">{person.display_name}</span>
+              <span className="truncate text-xs text-[var(--muted-foreground)]">{person.job_title}</span>
             </button>
           ))}
         </div>
       )}
       {error && <p role="alert" className="text-xs text-red-500 mb-1 px-1 whitespace-pre-wrap">{error}</p>}
       {nearLimit && !error && (
-        <p className={cn('text-xs mb-1 px-1 text-right', overLimit ? 'text-red-500' : 'text-[#9CA3AF]')}>
+        <p className={cn('text-xs mb-1 px-1 text-right', overLimit ? 'text-red-500' : 'text-[var(--muted-foreground)]')}>
           {bodyLen.toLocaleString()} / {MAX_MESSAGE_LENGTH.toLocaleString()}
         </p>
       )}
 
       <div
         className={cn(
-          'rounded-2xl border bg-white transition-all overflow-hidden',
-          isDragging ? 'border-[#3589FA] bg-blue-50/30' : 'border-[#E5E7EB] shadow-sm focus-within:border-[#3589FA] focus-within:shadow-[0_0_0_3px_rgba(53,137,250,0.12)]'
+          'rounded-2xl border bg-[var(--surface)] transition-all overflow-hidden',
+          isDragging ? 'border-[#3589FA] bg-blue-50/30' : 'border-[var(--ui-border)] shadow-sm focus-within:border-[#3589FA] focus-within:shadow-[0_0_0_3px_rgba(53,137,250,0.12)]'
         )}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
@@ -610,7 +610,7 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
         onPointerDownCapture={() => { pickerSelectionRef.current = false }}
       >
         {/* Formatting toolbar */}
-        {preferences.markdownHelp && <div className="flex items-center gap-0.5 px-2 sm:px-3 pt-2 pb-1.5 border-b border-[#F3F4F6] overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
+        {preferences.markdownHelp && <div className="flex items-center gap-0.5 px-2 sm:px-3 pt-2 pb-1.5 border-b border-[var(--ui-border)] overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
           <FmtBtn title="Bold (Ctrl+B)" active={active.bold} onClick={() => format('bold')}><Bold size={14} /></FmtBtn>
           <FmtBtn title="Italic (Ctrl+I)" active={active.italic} onClick={() => format('italic')}><Italic size={14} /></FmtBtn>
           <FmtBtn title="Strikethrough (Ctrl+Shift+X)" active={active.strikeThrough} onClick={() => format('strikeThrough')}><Strikethrough size={14} /></FmtBtn>
@@ -624,8 +624,8 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
           <FmtBtn title="Quote" active={active.blockquote} onClick={() => format('blockquote')}><Quote size={14} /></FmtBtn>
         </div>}
         {linkOpen && (
-          <div className="flex items-center gap-2 border-b border-[#F3F4F6] px-3 py-2">
-            <Link2 size={14} className="flex-shrink-0 text-[#9CA3AF]" />
+          <div className="flex items-center gap-2 border-b border-[var(--ui-border)] px-3 py-2">
+            <Link2 size={14} className="flex-shrink-0 text-[var(--muted-foreground)]" />
             <input
               autoFocus
               value={linkUrl}
@@ -635,10 +635,10 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
                 if (event.key === 'Escape') { event.preventDefault(); setLinkOpen(false); restoreSelection() }
               }}
               placeholder="Paste or type a link"
-              className="min-w-0 flex-1 bg-transparent text-[13px] text-[#111827] placeholder-[#9CA3AF] focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent text-[13px] text-[var(--foreground)] placeholder-[#9CA3AF] focus:outline-none"
             />
-            <button type="button" onClick={() => { setLinkOpen(false); restoreSelection() }} className="h-7 rounded-md px-2 text-xs font-semibold text-[#6B7280] hover:bg-[#F3F4F6]">Cancel</button>
-            <button type="button" onClick={applyLink} disabled={!linkUrl.trim()} className="h-7 rounded-md bg-[#3589FA] px-3 text-xs font-bold text-white disabled:opacity-50">Add link</button>
+            <button type="button" onClick={() => { setLinkOpen(false); restoreSelection() }} className="h-7 rounded-md px-2 text-xs font-semibold text-[var(--muted-foreground)] hover:bg-[var(--surface-muted)]">Cancel</button>
+            <button type="button" onClick={applyLink} disabled={!linkUrl.trim()} className="h-7 rounded-md bg-[var(--primary)] px-3 text-xs font-bold text-white disabled:opacity-50">Add link</button>
           </div>
         )}
 
@@ -652,7 +652,7 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
                 <div key={idx} className="relative group/preview">
                   {isImg && preview ? (
                     /* Image thumbnail */
-                    <div className="w-[80px] h-[80px] rounded-lg overflow-hidden border border-[#E5E7EB] bg-[#F9FAFB]">
+                    <div className="w-[80px] h-[80px] rounded-lg overflow-hidden border border-[var(--ui-border)] bg-[var(--surface-subtle)]">
                       {/* Local blob preview cannot be optimized by next/image. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={preview} alt={file.name} className="w-full h-full object-cover" />
@@ -663,22 +663,22 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
                       )}
                     </div>
                   ) : file.type.startsWith('audio/') && preview ? (
-                    <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-2">
-                      <p className="mb-1 max-w-[240px] truncate text-[11px] text-[#6B7280]">{file.name}</p>
+                    <div className="rounded-xl border border-[var(--ui-border)] bg-[var(--surface-subtle)] p-2">
+                      <p className="mb-1 max-w-[240px] truncate text-[11px] text-[var(--muted-foreground)]">{file.name}</p>
                       <audio controls preload="metadata" src={preview} aria-label={`Preview ${file.name}`} className="h-9 max-w-[240px]" />
                     </div>
                   ) : (
                     /* File card */
-                    <div className="flex items-center gap-2 h-[52px] px-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] min-w-0 max-w-[180px]">
-                      <div className="w-8 h-8 rounded-lg bg-[#EBF5FF] flex items-center justify-center flex-shrink-0">
+                    <div className="flex items-center gap-2 h-[52px] px-3 rounded-xl border border-[var(--ui-border)] bg-[var(--surface-subtle)] min-w-0 max-w-[180px]">
+                      <div className="w-8 h-8 rounded-lg bg-[var(--primary-soft)] flex items-center justify-center flex-shrink-0">
                         {uploadingSet.has(file)
                           ? <div className="w-4 h-4 border-2 border-[#3589FA] border-t-transparent rounded-full animate-spin" />
-                          : <FileText size={15} className="text-[#3589FA]" />
+                          : <FileText size={15} className="text-[var(--link)]" />
                         }
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[11px] font-medium text-[#111827] truncate">{file.name}</p>
-                        <p className="text-[10px] text-[#9CA3AF]">{uploadingSet.has(file) ? 'Uploading…' : formatFileSize(file.size)}</p>
+                        <p className="text-[11px] font-medium text-[var(--foreground)] truncate">{file.name}</p>
+                        <p className="text-[10px] text-[var(--muted-foreground)]">{uploadingSet.has(file) ? 'Uploading…' : formatFileSize(file.size)}</p>
                       </div>
                     </div>
                   )}
@@ -694,7 +694,7 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
                   </button>
                   {/* Filename tooltip on image */}
                   {isImg && (
-                    <p className="mt-0.5 text-[10px] text-[#6B7280] max-w-[80px] truncate text-center">{file.name}</p>
+                    <p className="mt-0.5 text-[10px] text-[var(--muted-foreground)] max-w-[80px] truncate text-center">{file.name}</p>
                   )}
                 </div>
               )
@@ -704,7 +704,7 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
               type="button"
               data-file-picker
               onClick={() => fileInputRef.current?.click()}
-              className="w-[52px] h-[52px] rounded-xl border-2 border-dashed border-[#D1D5DB] flex items-center justify-center text-[#9CA3AF] hover:border-[#3589FA] hover:text-[#3589FA] transition-colors"
+              className="w-[52px] h-[52px] rounded-xl border-2 border-dashed border-[var(--control-border)] flex items-center justify-center text-[var(--muted-foreground)] hover:border-[#3589FA] hover:text-[var(--link)] transition-colors"
             >
               <Plus size={18} />
             </button>
@@ -715,8 +715,8 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
         {voiceBusy && (
           <div className="flex items-center gap-3 px-4 py-3">
             <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse flex-shrink-0" />
-            <span role="status" className="text-sm text-[#1D1C1D] font-medium">{isRecording ? `Recording… ${formatSeconds(voice.seconds)}` : voice.phase === 'starting' ? 'Waiting for microphone…' : 'Preparing voice note…'}</span>
-            {isRecording && <span className="text-xs text-[#9CA3AF]">Click the mic icon to stop</span>}
+            <span role="status" className="text-sm text-[var(--foreground)] font-medium">{isRecording ? `Recording… ${formatSeconds(voice.seconds)}` : voice.phase === 'starting' ? 'Waiting for microphone…' : 'Preparing voice note…'}</span>
+            {isRecording && <span className="text-xs text-[var(--muted-foreground)]">Click the mic icon to stop</span>}
             <button type="button" onClick={voice.cancel} className="text-xs text-red-500">Cancel recording</button>
           </div>
         )}
@@ -735,7 +735,7 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
             onKeyUp={refreshActive}
             onMouseUp={refreshActive}
             onBlur={() => setMention(null)}
-            className="message-editor w-full overflow-y-auto px-4 py-2.5 text-[14px] leading-relaxed text-[#1D1C1D] focus:outline-none break-words"
+            className="message-editor w-full overflow-y-auto px-4 py-2.5 text-[14px] leading-relaxed text-[var(--foreground)] focus:outline-none break-words"
             style={{ minHeight: 44, maxHeight: MAX_INPUT_HEIGHT }}
           />
 
@@ -753,7 +753,7 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
                 type="button"
                 title="Emoji"
                 onClick={() => setShowEmoji((v) => !v)}
-                className="w-7 h-7 flex items-center justify-center rounded text-[#9CA3AF] hover:text-[#6B7280] hover:bg-[#F3F4F6] transition-colors"
+                className="w-7 h-7 flex items-center justify-center rounded text-[var(--muted-foreground)] hover:text-[var(--muted-foreground)] hover:bg-[var(--surface-muted)] transition-colors"
               >
                 <Smile size={15} />
               </button>
@@ -786,7 +786,7 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
               onClick={() => { if (isRecording) voice.stop(); else void voice.start() }}
               className={cn(
                 'w-7 h-7 flex items-center justify-center rounded transition-colors',
-                isRecording ? 'bg-red-100 text-red-500 hover:bg-red-200' : 'text-[#9CA3AF] hover:text-[#6B7280] hover:bg-[#F3F4F6]'
+                isRecording ? 'bg-red-100 text-red-500 hover:bg-red-200' : 'text-[var(--muted-foreground)] hover:text-[var(--muted-foreground)] hover:bg-[var(--surface-muted)]'
               )}
             >
               {isRecording ? <MicOff size={14} /> : <Mic size={14} />}
@@ -795,8 +795,8 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
 
           <div className="flex items-center gap-1">
           <div className="relative">
-            <button type="button" onClick={() => { setScheduleMin(new Date(Date.now() + 60000).toISOString().slice(0,16)); setScheduleOpen((value) => !value) }} disabled={!body.trim() || pendingFiles.length > 0} title="Schedule message" className="flex h-8 w-8 items-center justify-center rounded-lg text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#3589FA] disabled:cursor-not-allowed disabled:opacity-40"><Clock size={14}/></button>
-            {scheduleOpen && <div className="absolute bottom-11 right-0 z-[210] w-72 rounded-xl border border-[#E5E7EB] bg-white p-3 shadow-xl"><p className="mb-2 text-xs font-bold text-[#111827]">Schedule message</p><input type="datetime-local" value={scheduleFor} min={scheduleMin} onChange={(event) => setScheduleFor(event.target.value)} className="h-9 w-full rounded-lg border border-[#D1D5DB] px-2 text-xs text-[#111827]"/><div className="mt-3 flex justify-end gap-2"><button type="button" onClick={() => setScheduleOpen(false)} className="h-8 rounded-lg px-3 text-xs font-semibold text-[#6B7280]">Cancel</button><button type="button" onClick={() => void handleSchedule()} disabled={!scheduleFor || isSending} className="h-8 rounded-lg bg-[#3589FA] px-3 text-xs font-bold text-white disabled:opacity-50">Schedule</button></div></div>}
+            <button type="button" onClick={() => { setScheduleMin(new Date(Date.now() + 60000).toISOString().slice(0,16)); setScheduleOpen((value) => !value) }} disabled={!body.trim() || pendingFiles.length > 0} title="Schedule message" className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--surface-muted)] hover:text-[var(--link)] disabled:cursor-not-allowed disabled:opacity-40"><Clock size={14}/></button>
+            {scheduleOpen && <div className="absolute bottom-11 right-0 z-[210] w-72 rounded-xl border border-[var(--ui-border)] bg-[var(--surface)] p-3 shadow-xl"><p className="mb-2 text-xs font-bold text-[var(--foreground)]">Schedule message</p><input type="datetime-local" value={scheduleFor} min={scheduleMin} onChange={(event) => setScheduleFor(event.target.value)} className="h-9 w-full rounded-lg border border-[var(--control-border)] px-2 text-xs text-[var(--foreground)]"/><div className="mt-3 flex justify-end gap-2"><button type="button" onClick={() => setScheduleOpen(false)} className="h-8 rounded-lg px-3 text-xs font-semibold text-[var(--muted-foreground)]">Cancel</button><button type="button" onClick={() => void handleSchedule()} disabled={!scheduleFor || isSending} className="h-8 rounded-lg bg-[var(--primary)] px-3 text-xs font-bold text-white disabled:opacity-50">Schedule</button></div></div>}
           </div>
 
           {/* Send */}
@@ -808,8 +808,8 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
             className={cn(
               'w-8 h-8 flex items-center justify-center rounded-lg transition-all',
               canSend
-                ? 'bg-[#3589FA] text-white hover:bg-[#2575E8] shadow-sm'
-                : 'text-[#D1D5DB] cursor-not-allowed'
+                ? 'bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] shadow-sm'
+                : 'text-[var(--muted-foreground)] cursor-not-allowed'
             )}
           >
             <Send size={14} className={canSend ? 'translate-x-px' : ''} />
@@ -824,7 +824,7 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
 function FmtBtn({ title, onClick, active, children }: { title: string; onClick: () => void; active?: boolean; children: React.ReactNode }) {
   return (
     <button type="button" title={title} aria-label={title} aria-pressed={!!active} onMouseDown={(event) => event.preventDefault()} onClick={onClick}
-      className={cn('w-7 h-7 flex items-center justify-center rounded-md transition-colors', active ? 'bg-[#EBF5FF] text-[#3589FA]' : 'text-[#6B7280] hover:text-[#3589FA] hover:bg-[#EBF5FF]')}>
+      className={cn('w-7 h-7 flex items-center justify-center rounded-md transition-colors', active ? 'bg-[var(--primary-soft)] text-[var(--link)]' : 'text-[var(--muted-foreground)] hover:text-[var(--link)] hover:bg-[var(--primary-soft)]')}>
       {children}
     </button>
   )
@@ -832,9 +832,9 @@ function FmtBtn({ title, onClick, active, children }: { title: string; onClick: 
 function SecBtn({ title, onClick, children, filePicker }: { title: string; onClick: () => void; children: React.ReactNode; filePicker?: boolean }) {
   return (
     <button type="button" title={title} onClick={onClick} data-file-picker={filePicker || undefined}
-      className="w-7 h-7 flex items-center justify-center rounded text-[#9CA3AF] hover:text-[#6B7280] hover:bg-[#F3F4F6] transition-colors">
+      className="w-7 h-7 flex items-center justify-center rounded text-[var(--muted-foreground)] hover:text-[var(--muted-foreground)] hover:bg-[var(--surface-muted)] transition-colors">
       {children}
     </button>
   )
 }
-function Sep() { return <div className="w-px h-4 bg-[#E5E7EB] mx-0.5 flex-shrink-0" /> }
+function Sep() { return <div className="w-px h-4 bg-[var(--ui-border)] mx-0.5 flex-shrink-0" /> }

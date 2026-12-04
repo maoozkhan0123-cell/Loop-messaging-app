@@ -117,7 +117,7 @@ export function StatusMenu({
                     >
                       <StatusIcon status={status} color={meta[status].color} />
                       <span className="min-w-0 flex-1 truncate">{column.name}</span>
-                      {selected && <Check size={14} className="flex-shrink-0 text-[var(--primary)]" />}
+                      {selected && <Check size={14} className="flex-shrink-0 text-[var(--link)]" />}
                     </button>
                   )
                 })}

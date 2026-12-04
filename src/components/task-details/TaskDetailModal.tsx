@@ -866,7 +866,7 @@ export function TaskDetailModal(props: TaskDetailModalProps) {
                 <button
                   type="button"
                   onClick={() => void copyLink()}
-                  className="shrink-0 font-semibold text-[var(--foreground)] hover:text-[var(--primary)]"
+                  className="shrink-0 font-semibold text-[var(--foreground)] hover:text-[var(--link)]"
                 >
                   {task.key}
                 </button>
@@ -1009,7 +1009,7 @@ export function TaskDetailModal(props: TaskDetailModalProps) {
                 tabIndex={mobilePanel === "details" ? 0 : -1}
                 type="button"
                 onClick={() => selectPanel("details")}
-                className={`h-10 text-xs font-semibold ${mobilePanel === "details" ? "border-b-2 border-[var(--primary)] text-[var(--primary)]" : "text-[var(--muted-foreground)]"}`}
+                className={`h-10 text-xs font-semibold ${mobilePanel === "details" ? "border-b-2 border-[var(--primary)] text-[var(--link)]" : "text-[var(--muted-foreground)]"}`}
               >
                 Details
               </button>
@@ -1021,7 +1021,7 @@ export function TaskDetailModal(props: TaskDetailModalProps) {
                 tabIndex={mobilePanel === "activity" ? 0 : -1}
                 type="button"
                 onClick={() => selectPanel("activity")}
-                className={`h-10 text-xs font-semibold ${mobilePanel === "activity" ? "border-b-2 border-[var(--primary)] text-[var(--primary)]" : "text-[var(--muted-foreground)]"}`}
+                className={`h-10 text-xs font-semibold ${mobilePanel === "activity" ? "border-b-2 border-[var(--primary)] text-[var(--link)]" : "text-[var(--muted-foreground)]"}`}
               >
                 Activity ({details.comments.length + details.activity.length})
               </button>
@@ -1181,7 +1181,7 @@ export function TaskDetailModal(props: TaskDetailModalProps) {
                 id="task-activity-panel"
                 role="tabpanel"
                 aria-labelledby="task-activity-tab"
-                className={`${mobilePanel === "details" ? "hidden md:flex" : "flex"} h-full min-h-0 min-w-0 overflow-hidden bg-slate-50/50 pb-[env(safe-area-inset-bottom)] dark:bg-[#14171A] md:col-span-5 md:border-l md:border-[var(--ui-border)] lg:col-span-4`}
+                className={`${mobilePanel === "details" ? "hidden md:flex" : "flex"} h-full min-h-0 min-w-0 overflow-hidden bg-[var(--surface-subtle)]/50 pb-[env(safe-area-inset-bottom)] dark:bg-[#14171A] md:col-span-5 md:border-l md:border-[var(--ui-border)] lg:col-span-4`}
               >
                 <ActivityPanel
                   comments={details.comments}
@@ -1259,7 +1259,7 @@ export function TaskDetailModal(props: TaskDetailModalProps) {
       <section
         aria-label={task.title}
         aria-busy={Boolean(busy)}
-        className="task-workspace relative flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-white text-[var(--foreground)] dark:bg-[#181B1F]"
+        className="task-workspace relative flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-[var(--surface)] text-[var(--foreground)] dark:bg-[#181B1F]"
       >
         {workspaceBody}
       </section>
@@ -1286,7 +1286,7 @@ export function TaskDetailModal(props: TaskDetailModalProps) {
               if (busy) event.preventDefault();
             }}
             aria-describedby={undefined}
-            className={`task-workspace pointer-events-auto relative flex w-full flex-col overflow-hidden bg-white text-[var(--foreground)] shadow-2xl outline-none transition-[opacity,transform] duration-200 ease-out data-[state=closed]:pointer-events-none data-[state=closed]:scale-[.985] data-[state=closed]:opacity-0 data-[state=open]:scale-100 data-[state=open]:opacity-100 dark:bg-[#181B1F] ${fullscreen ? "h-dvh max-h-none max-w-none rounded-none" : "h-dvh max-h-none max-w-none rounded-none md:h-[88vh] md:max-h-[850px] md:max-w-5xl md:rounded-2xl"}`}
+            className={`task-workspace pointer-events-auto relative flex w-full flex-col overflow-hidden bg-[var(--surface)] text-[var(--foreground)] shadow-2xl outline-none transition-[opacity,transform] duration-200 ease-out data-[state=closed]:pointer-events-none data-[state=closed]:scale-[.985] data-[state=closed]:opacity-0 data-[state=open]:scale-100 data-[state=open]:opacity-100 dark:bg-[#181B1F] ${fullscreen ? "h-dvh max-h-none max-w-none rounded-none" : "h-dvh max-h-none max-w-none rounded-none md:h-[88vh] md:max-h-[850px] md:max-w-5xl md:rounded-2xl"}`}
           >
             <Dialog.Title className="sr-only">{task.title}</Dialog.Title>
             {workspaceBody}

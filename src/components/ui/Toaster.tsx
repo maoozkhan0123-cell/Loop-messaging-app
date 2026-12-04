@@ -48,19 +48,19 @@ export function Toaster({ children }: { children?: React.ReactNode }) {
             open={true}
             className={cn(
               'flex items-start gap-3 rounded-lg border px-4 py-3 shadow-lg',
-              'bg-white border-[#E5E7EB]',
+              'bg-[var(--surface)] border-[var(--ui-border)]',
               'data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom-4',
               'data-[state=closed]:animate-out data-[state=closed]:fade-out',
               'max-w-sm w-full'
             )}
           >
             <div className="flex-1 min-w-0">
-              <Toast.Title className="text-sm font-medium text-[#111827]">{t.title}</Toast.Title>
+              <Toast.Title className="text-sm font-medium text-[var(--foreground)]">{t.title}</Toast.Title>
               {t.description && (
-                <Toast.Description className="text-xs text-[#6B7280] mt-0.5">{t.description}</Toast.Description>
+                <Toast.Description className="text-xs text-[var(--muted-foreground)] mt-0.5">{t.description}</Toast.Description>
               )}
             </div>
-            <Toast.Close className="text-[#9CA3AF] hover:text-[#6B7280] flex-shrink-0">
+            <Toast.Close className="text-[var(--muted-foreground)] hover:text-[var(--muted-foreground)] flex-shrink-0">
               <X size={14} />
             </Toast.Close>
           </Toast.Root>

@@ -1,0 +1,3 @@
+// Runs before the first paint, so a saved dark theme never flashes a light page.
+// Stored preferences are parsed as data and never inserted into executable code.
+export const THEME_BOOTSTRAP = `(function(){var theme='system';try{var prefs=JSON.parse(localStorage.getItem('bysync.preferences.v2')||'null');if(prefs&&['system','light','dark'].includes(prefs.theme))theme=prefs.theme}catch(e){}var resolved=theme==='system'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):theme;document.documentElement.dataset.theme=resolved;document.documentElement.style.colorScheme=resolved})()`

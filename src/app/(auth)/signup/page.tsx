@@ -99,19 +99,19 @@ export default function SignupPage() {
   const blurStyle  = (e: React.FocusEvent<HTMLInputElement>) => (e.target.style.borderColor = '#E5E7EB')
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-[#FAFAFA]">
+    <div className="min-h-screen flex items-center justify-center px-4 bg-[var(--surface-subtle)]">
       <div className="w-full max-w-sm">
 
         {/* Logo */}
         <div className="flex justify-center mb-8">
-          <Image src="/loop.svg" alt="Loop" width={198} height={88} priority />
+          <Image src="/loop-mark.svg" alt="Loop" width={102} height={60} priority />
         </div>
 
-        <div className="bg-white border border-[#E5E7EB] rounded-2xl p-6 shadow-xs">
+        <div className="bg-[var(--surface)] border border-[var(--ui-border)] rounded-2xl p-6 shadow-xs">
           {step === 'details' ? (
             <>
-              <h1 className="text-lg font-bold text-[#000000] mb-1">Create your account</h1>
-              <p className="text-sm text-[#6B7280] mb-6">Join your team on Loop</p>
+              <h1 className="text-lg font-bold text-[var(--foreground)] mb-1">Create your account</h1>
+              <p className="text-sm text-[var(--muted-foreground)] mb-6">Join your team on Loop</p>
 
               <form onSubmit={handleSendOTP} className="space-y-4">
                 {error && (
@@ -121,34 +121,34 @@ export default function SignupPage() {
                 )}
 
                 <div>
-                  <label htmlFor="signup-name" className="block text-xs font-medium text-[#374151] mb-1.5">Full name</label>
+                  <label htmlFor="signup-name" className="block text-xs font-medium text-[var(--secondary-foreground)] mb-1.5">Full name</label>
                   <div className="relative">
-                    <User size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]" />
+                    <User size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]" />
                     <input id="signup-name" type="text" value={displayName} onChange={(e) => setDisplayName(e.target.value)}
                       placeholder="Jane Doe" required
-                      className="w-full pl-9 pr-3 h-9 text-sm border border-[#E5E7EB] rounded-lg focus:outline-none transition-colors text-black bg-white"
+                      className="w-full pl-9 pr-3 h-9 text-sm border border-[var(--ui-border)] rounded-lg focus:outline-none transition-colors text-black bg-[var(--surface)]"
                       onFocus={focusStyle} onBlur={blurStyle} />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="signup-email" className="block text-xs font-medium text-[#374151] mb-1.5">Work email</label>
+                  <label htmlFor="signup-email" className="block text-xs font-medium text-[var(--secondary-foreground)] mb-1.5">Work email</label>
                   <div className="relative">
-                    <Mail size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]" />
+                    <Mail size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]" />
                     <input id="signup-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@Bytechsol.com" required
-                      className="w-full pl-9 pr-3 h-9 text-sm border border-[#E5E7EB] rounded-lg focus:outline-none transition-colors text-black bg-white"
+                      className="w-full pl-9 pr-3 h-9 text-sm border border-[var(--ui-border)] rounded-lg focus:outline-none transition-colors text-black bg-[var(--surface)]"
                       onFocus={focusStyle} onBlur={blurStyle} />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="signup-password" className="block text-xs font-medium text-[#374151] mb-1.5">Password</label>
+                  <label htmlFor="signup-password" className="block text-xs font-medium text-[var(--secondary-foreground)] mb-1.5">Password</label>
                   <div className="relative">
-                    <Lock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]" />
+                    <Lock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]" />
                     <input id="signup-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)}
                       placeholder="Min. 8 characters" required minLength={8}
-                      className="w-full pl-9 pr-3 h-9 text-sm border border-[#E5E7EB] rounded-lg focus:outline-none transition-colors text-black bg-white"
+                      className="w-full pl-9 pr-3 h-9 text-sm border border-[var(--ui-border)] rounded-lg focus:outline-none transition-colors text-black bg-[var(--surface)]"
                       onFocus={focusStyle} onBlur={blurStyle} />
                   </div>
                 </div>
@@ -168,13 +168,13 @@ export default function SignupPage() {
               <button
                 type="button"
                 onClick={() => { setStep('details'); setError(null) }}
-                className="flex items-center gap-1 text-xs text-[#6B7280] hover:text-black mb-4 transition-colors cursor-pointer"
+                className="flex items-center gap-1 text-xs text-[var(--muted-foreground)] hover:text-black mb-4 transition-colors cursor-pointer"
               >
                 <ArrowLeft size={13} /> Back
               </button>
 
-              <h1 className="text-lg font-bold text-[#000000] mb-1">Enter Verification Code</h1>
-              <p className="text-xs text-[#6B7280] mb-6">
+              <h1 className="text-lg font-bold text-[var(--foreground)] mb-1">Enter Verification Code</h1>
+              <p className="text-xs text-[var(--muted-foreground)] mb-6">
                 We sent a 6-digit verification code from <strong>info@Bytechsol.com</strong> to <strong>{email}</strong>.
               </p>
 
@@ -192,12 +192,12 @@ export default function SignupPage() {
 
               <form onSubmit={handleVerifyOTP} className="space-y-4">
                 <div>
-                  <label htmlFor="signup-code" className="block text-xs font-medium text-[#374151] mb-1.5">6-Digit Code</label>
+                  <label htmlFor="signup-code" className="block text-xs font-medium text-[var(--secondary-foreground)] mb-1.5">6-Digit Code</label>
                   <div className="relative">
-                    <KeyRound size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]" />
+                    <KeyRound size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]" />
                     <input id="signup-code" type="text" value={otpCode} onChange={(e) => setOtpCode(e.target.value)}
                       placeholder="123456" maxLength={6} required autoFocus
-                      className="w-full pl-9 pr-3 h-10 text-base font-mono tracking-widest border border-[#E5E7EB] rounded-lg focus:outline-none transition-colors text-center text-black bg-white"
+                      className="w-full pl-9 pr-3 h-10 text-base font-mono tracking-widest border border-[var(--ui-border)] rounded-lg focus:outline-none transition-colors text-center text-black bg-[var(--surface)]"
                       onFocus={focusStyle} onBlur={blurStyle} />
                   </div>
                 </div>
@@ -215,9 +215,9 @@ export default function SignupPage() {
           )}
         </div>
 
-        <p className="text-center text-sm text-[#6B7280] mt-4">
+        <p className="text-center text-sm text-[var(--muted-foreground)] mt-4">
           Already have an account?{' '}
-          <Link href="/login" className="font-semibold hover:underline text-[#000000]">
+          <Link href="/login" className="font-semibold hover:underline text-[var(--foreground)]">
             Sign in
           </Link>
         </p>

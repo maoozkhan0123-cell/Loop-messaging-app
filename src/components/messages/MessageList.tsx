@@ -98,13 +98,13 @@ export function MessageList({ channelId, currentUserId, onThreadOpen, onCreateTa
       <div className="flex-1 flex items-center justify-center">
         <div className="text-center max-w-sm px-4">
           <AlertCircle size={32} className="text-red-400 mx-auto mb-3" />
-          <p className="text-sm font-semibold text-[#111827] mb-1">Failed to load messages</p>
+          <p className="text-sm font-semibold text-[var(--foreground)] mb-1">Failed to load messages</p>
           <p className="text-xs text-red-500 mb-4 font-mono bg-red-50 px-2 py-1 rounded">
             {error instanceof Error ? error.message : 'Unknown error'}
           </p>
           <button
             onClick={() => refetch()}
-            className="flex items-center gap-2 mx-auto px-3 h-8 text-xs bg-[#3589FA] text-white rounded hover:bg-[#2558C7] transition-colors"
+            className="flex items-center gap-2 mx-auto px-3 h-8 text-xs bg-[var(--primary)] text-white rounded hover:bg-[var(--primary-hover)] transition-colors"
           >
             <RefreshCw size={12} />
             Retry
@@ -117,9 +117,9 @@ export function MessageList({ channelId, currentUserId, onThreadOpen, onCreateTa
   if (messages.length === 0 && searchQuery?.trim()) {
     return (
       <div className="flex-1 px-4 pt-10 sm:px-6">
-        <SearchX size={28} className="text-[#D1D5DB]" />
-        <h3 className="mt-3 font-semibold text-[#111827]">No messages match &ldquo;{searchQuery.trim()}&rdquo;</h3>
-        <p className="mt-1 text-sm text-[#6B7280]">Try a different word or check the spelling.</p>
+        <SearchX size={28} className="text-[var(--muted-foreground)]" />
+        <h3 className="mt-3 font-semibold text-[var(--foreground)]">No messages match &ldquo;{searchQuery.trim()}&rdquo;</h3>
+        <p className="mt-1 text-sm text-[var(--muted-foreground)]">Try a different word or check the spelling.</p>
       </div>
     )
   }
@@ -127,8 +127,8 @@ export function MessageList({ channelId, currentUserId, onThreadOpen, onCreateTa
   if (messages.length === 0) {
     return intro ? <div className="flex-1 overflow-y-auto">{intro}</div> : (
       <div className="flex-1 px-4 pt-10 sm:px-6">
-        <h3 className="font-semibold text-[#111827] mb-1">No messages yet</h3>
-        <p className="text-sm text-[#6B7280]">Be the first to send a message!</p>
+        <h3 className="font-semibold text-[var(--foreground)] mb-1">No messages yet</h3>
+        <p className="text-sm text-[var(--muted-foreground)]">Be the first to send a message!</p>
       </div>
     )
   }
@@ -138,7 +138,7 @@ export function MessageList({ channelId, currentUserId, onThreadOpen, onCreateTa
     <div ref={containerRef} role="log" aria-label={parentId ? 'Thread replies' : 'Conversation messages'} className="flex-1 overflow-y-auto pb-2" onScroll={handleScroll}>
       {isFetchingNextPage && (
         <div className="flex justify-center py-2">
-          <Loader2 size={16} className="animate-spin text-[#9CA3AF]" />
+          <Loader2 size={16} className="animate-spin text-[var(--muted-foreground)]" />
         </div>
       )}
 
@@ -155,14 +155,14 @@ export function MessageList({ channelId, currentUserId, onThreadOpen, onCreateTa
         const showDateDivider = !prev || !sameDay(prev.created_at, message.created_at)
 
         return (
-          <div key={message.id} data-message-id={message.id} tabIndex={-1} className={message.id === highlightMessageId ? 'rounded-lg bg-[#EBF5FF] ring-2 ring-inset ring-[#3589FA] outline-none' : 'outline-none'}>
+          <div key={message.id} data-message-id={message.id} tabIndex={-1} className={message.id === highlightMessageId ? 'rounded-lg bg-[var(--primary-soft)] ring-2 ring-inset ring-[#3589FA] outline-none' : 'outline-none'}>
             {showDateDivider && (
               <div className="my-3 flex items-center gap-3 px-4 sm:px-6">
-                <span className="h-px flex-1 bg-[#E5E7EB]" />
-                <span className="rounded-full border border-[#E5E7EB] bg-white px-3 py-1 text-xs font-semibold text-[#374151] shadow-sm">
+                <span className="h-px flex-1 bg-[var(--ui-border)]" />
+                <span className="rounded-full border border-[var(--ui-border)] bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-[var(--secondary-foreground)] shadow-sm">
                   {formatDateDivider(message.created_at)}
                 </span>
-                <span className="h-px flex-1 bg-[#E5E7EB]" />
+                <span className="h-px flex-1 bg-[var(--ui-border)]" />
               </div>
             )}
             <Message
@@ -183,7 +183,7 @@ export function MessageList({ channelId, currentUserId, onThreadOpen, onCreateTa
       <button
         type="button"
         onClick={() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' })}
-        className="absolute bottom-3 left-1/2 flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full bg-[#3589FA] px-3.5 text-xs font-semibold text-white shadow-lg hover:bg-[#2575E8]"
+        className="absolute bottom-3 left-1/2 flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full bg-[var(--primary)] px-3.5 text-xs font-semibold text-white shadow-lg hover:bg-[var(--primary-hover)]"
       >
         <ArrowDown size={13} /> Jump to latest
       </button>

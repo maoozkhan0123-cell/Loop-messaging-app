@@ -289,7 +289,7 @@ export function AssistantPanel() {
       <motion.div key="ai-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} className="fixed inset-0 z-[150] bg-black/20 sm:bg-transparent" />
       <motion.aside key="ai-panel" role="dialog" aria-label="Loop AI" initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 300 }}
         style={{ '--ai-width': `${width}px` } as React.CSSProperties}
-        className="fixed inset-y-0 right-0 z-[151] flex w-full flex-col bg-white shadow-2xl sm:w-[var(--ai-width)] sm:rounded-l-2xl sm:border-l sm:border-[#E5E7EB]">
+        className="fixed inset-y-0 right-0 z-[151] flex w-full flex-col bg-[var(--surface)] shadow-2xl sm:w-[var(--ai-width)] sm:rounded-l-2xl sm:border-l sm:border-[var(--ui-border)]">
         {/* Resize handle on the left edge (desktop). */}
         <div role="separator" aria-orientation="vertical" aria-label="Resize assistant panel" aria-valuemin={MIN_WIDTH} aria-valuemax={maxWidth()} aria-valuenow={width} tabIndex={0}
           title="Drag to resize · double-click to reset"
@@ -298,33 +298,33 @@ export function AssistantPanel() {
           onKeyDown={(event) => { if (event.key === 'ArrowLeft') { event.preventDefault(); saveWidth(width + 40) } if (event.key === 'ArrowRight') { event.preventDefault(); saveWidth(width - 40) } }}
           className="group absolute inset-y-0 -left-1 z-10 hidden w-3 cursor-col-resize sm:block focus-visible:outline-none">
           <span className={cn('absolute inset-y-0 left-1 w-0.5 rounded-full transition-colors', resizing ? 'bg-[var(--primary)]' : 'bg-transparent group-hover:bg-[var(--primary)]/50 group-focus-visible:bg-[var(--primary)]')} />
-          <span className={cn('absolute left-0 top-1/2 h-10 w-2.5 -translate-y-1/2 rounded-full border border-[#E5E7EB] bg-white shadow-sm transition-opacity', resizing ? 'opacity-100' : 'opacity-0 group-hover:opacity-100')} />
+          <span className={cn('absolute left-0 top-1/2 h-10 w-2.5 -translate-y-1/2 rounded-full border border-[var(--ui-border)] bg-[var(--surface)] shadow-sm transition-opacity', resizing ? 'opacity-100' : 'opacity-0 group-hover:opacity-100')} />
         </div>
-        <header className="flex h-[60px] flex-shrink-0 items-center gap-2 border-b border-[#E5E7EB] px-3">
+        <header className="flex h-[60px] flex-shrink-0 items-center gap-2 border-b border-[var(--ui-border)] px-3">
           {view === 'history'
-            ? <button type="button" onClick={() => setView('chat')} aria-label="Back to chat" className="grid h-8 w-8 place-items-center rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]"><ArrowLeft size={17} /></button>
+            ? <button type="button" onClick={() => setView('chat')} aria-label="Back to chat" className="grid h-8 w-8 place-items-center rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--surface-muted)]"><ArrowLeft size={17} /></button>
             : <span className="ml-1 grid h-9 w-9 flex-shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[var(--primary)] to-[#27AAE1] text-white"><Sparkles size={17} /></span>}
           <div className="min-w-0 flex-1 px-1">
-            <h2 className="truncate text-[15px] font-bold text-[#111827]">{view === 'history' ? 'Chat history' : title || 'Loop AI'}</h2>
-            <p className="truncate text-xs text-[#6B7280]">{view === 'history' ? 'Only you can see your chats' : context ? `Looking at this ${context.type}` : 'Answers from your workspace'}</p>
+            <h2 className="truncate text-[15px] font-bold text-[var(--foreground)]">{view === 'history' ? 'Chat history' : title || 'Loop AI'}</h2>
+            <p className="truncate text-xs text-[var(--muted-foreground)]">{view === 'history' ? 'Only you can see your chats' : context ? `Looking at this ${context.type}` : 'Answers from your workspace'}</p>
           </div>
-          <button type="button" onClick={() => setView(view === 'history' ? 'chat' : 'history')} title="Chat history" aria-label="Chat history" aria-pressed={view === 'history'} className={cn('grid h-8 w-8 place-items-center rounded-lg hover:bg-[#F3F4F6]', view === 'history' ? 'bg-[var(--primary-soft)] text-[var(--primary)]' : 'text-[#6B7280]')}><History size={16} /></button>
-          <button type="button" onClick={() => saveWidth(expanded ? DEFAULT_WIDTH : maxWidth())} title={expanded ? 'Make smaller' : 'Make larger'} aria-label={expanded ? 'Make panel smaller' : 'Make panel larger'} className="hidden h-8 w-8 place-items-center rounded-lg text-[#6B7280] hover:bg-[#F3F4F6] sm:grid">{expanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
-          <button type="button" onClick={newChat} title="New chat" aria-label="New chat" className="grid h-8 w-8 place-items-center rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]"><SquarePen size={16} /></button>
-          <button type="button" onClick={() => setOpen(false)} aria-label="Close assistant" className="grid h-8 w-8 place-items-center rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]"><X size={17} /></button>
+          <button type="button" onClick={() => setView(view === 'history' ? 'chat' : 'history')} title="Chat history" aria-label="Chat history" aria-pressed={view === 'history'} className={cn('grid h-8 w-8 place-items-center rounded-lg hover:bg-[var(--surface-muted)]', view === 'history' ? 'bg-[var(--primary-soft)] text-[var(--link)]' : 'text-[var(--muted-foreground)]')}><History size={16} /></button>
+          <button type="button" onClick={() => saveWidth(expanded ? DEFAULT_WIDTH : maxWidth())} title={expanded ? 'Make smaller' : 'Make larger'} aria-label={expanded ? 'Make panel smaller' : 'Make panel larger'} className="hidden h-8 w-8 place-items-center rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--surface-muted)] sm:grid">{expanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
+          <button type="button" onClick={newChat} title="New chat" aria-label="New chat" className="grid h-8 w-8 place-items-center rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--surface-muted)]"><SquarePen size={16} /></button>
+          <button type="button" onClick={() => setOpen(false)} aria-label="Close assistant" className="grid h-8 w-8 place-items-center rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--surface-muted)]"><X size={17} /></button>
         </header>
 
         {view === 'history' ? <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
-          <button type="button" onClick={newChat} className="mb-4 flex w-full items-center gap-2.5 rounded-xl border border-dashed border-[var(--primary)]/50 px-3 py-2.5 text-sm font-semibold text-[var(--primary)] hover:bg-[var(--primary-soft)]"><SquarePen size={15} />New chat</button>
-          {loadingHistory ? <div className="flex justify-center py-10"><Loader2 size={20} className="animate-spin text-[var(--primary)]" /></div>
+          <button type="button" onClick={newChat} className="mb-4 flex w-full items-center gap-2.5 rounded-xl border border-dashed border-[var(--primary)]/50 px-3 py-2.5 text-sm font-semibold text-[var(--link)] hover:bg-[var(--primary-soft)]"><SquarePen size={15} />New chat</button>
+          {loadingHistory ? <div className="flex justify-center py-10"><Loader2 size={20} className="animate-spin text-[var(--link)]" /></div>
             : groups.length ? groups.map(([label, chats]) => <div key={label} className="mb-4">
-              <h3 className="mb-1 px-2 text-[11px] font-bold uppercase tracking-wider text-[#9CA3AF]">{label}</h3>
-              {chats.map((chat) => <div key={chat.id} className={cn('group flex items-center gap-2 rounded-lg px-2 py-2 hover:bg-[#F3F4F6]', chat.id === conversationId && 'bg-[var(--primary-soft)]')}>
+              <h3 className="mb-1 px-2 text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">{label}</h3>
+              {chats.map((chat) => <div key={chat.id} className={cn('group flex items-center gap-2 rounded-lg px-2 py-2 hover:bg-[var(--surface-muted)]', chat.id === conversationId && 'bg-[var(--primary-soft)]')}>
                 <button type="button" onClick={() => void loadConversation(chat.id)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
-                  <MessageSquareText size={15} className="flex-shrink-0 text-[#9CA3AF]" />
-                  <span className="min-w-0 flex-1"><span className="block truncate text-sm text-[#111827]">{chat.title}</span><span className="block text-[11px] text-[#9CA3AF]">{format(new Date(chat.updated_at), isToday(new Date(chat.updated_at)) ? 'p' : 'MMM d, p')}</span></span>
+                  <MessageSquareText size={15} className="flex-shrink-0 text-[var(--muted-foreground)]" />
+                  <span className="min-w-0 flex-1"><span className="block truncate text-sm text-[var(--foreground)]">{chat.title}</span><span className="block text-[11px] text-[var(--muted-foreground)]">{format(new Date(chat.updated_at), isToday(new Date(chat.updated_at)) ? 'p' : 'MMM d, p')}</span></span>
                 </button>
-                <button type="button" onClick={() => void removeConversation(chat)} aria-label={`Delete chat ${chat.title}`} className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-md text-[#9CA3AF] hover:bg-red-50 hover:text-red-600 sm:opacity-0 sm:group-hover:opacity-100"><Trash2 size={14} /></button>
+                <button type="button" onClick={() => void removeConversation(chat)} aria-label={`Delete chat ${chat.title}`} className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-md text-[var(--muted-foreground)] hover:bg-red-50 hover:text-red-600 sm:opacity-0 sm:group-hover:opacity-100"><Trash2 size={14} /></button>
               </div>)}
             </div>)
             : historyResult?.unavailable ? <div className="mx-1 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
@@ -333,27 +333,27 @@ export function AssistantPanel() {
                 ? 'An admin needs to run the database script supabase/migrations/017_ai_conversations.sql once in Supabase (SQL Editor → Run). Until then the assistant still answers, but chats are not saved.'
                 : 'Please try again in a moment.'}</p>
             </div>
-            : <div className="px-2 py-10 text-center"><History size={26} className="mx-auto text-[#D1D5DB]" /><p className="mt-3 text-sm font-semibold text-[#111827]">No saved chats yet</p><p className="mt-1 text-xs text-[#6B7280]">Your conversations with the assistant appear here.</p></div>}
+            : <div className="px-2 py-10 text-center"><History size={26} className="mx-auto text-[var(--muted-foreground)]" /><p className="mt-3 text-sm font-semibold text-[var(--foreground)]">No saved chats yet</p><p className="mt-1 text-xs text-[var(--muted-foreground)]">Your conversations with the assistant appear here.</p></div>}
         </div> : <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
-          {loadingChat ? <div className="flex justify-center py-10"><Loader2 size={20} className="animate-spin text-[var(--primary)]" /></div>
+          {loadingChat ? <div className="flex justify-center py-10"><Loader2 size={20} className="animate-spin text-[var(--link)]" /></div>
             : !turns.length && !busy ? <div>
-              <h3 className="text-lg font-bold text-[#111827]">{language === 'roman_urdu' ? 'Main aap ki kya madad karun?' : 'How can I help?'}</h3>
-              <p className="mt-1 text-sm text-[#6B7280]">{language === 'roman_urdu' ? 'Apne tasks, projects, messages, calendar ya ideas ke baare mein poochein. Type @ to mention a teammate.' : 'Ask about your tasks, projects, messages, calendar or ideas. Type @ to mention a teammate.'}</p>
+              <h3 className="text-lg font-bold text-[var(--foreground)]">{language === 'roman_urdu' ? 'Main aap ki kya madad karun?' : 'How can I help?'}</h3>
+              <p className="mt-1 text-sm text-[var(--muted-foreground)]">{language === 'roman_urdu' ? 'Apne tasks, projects, messages, calendar ya ideas ke baare mein poochein. Type @ to mention a teammate.' : 'Ask about your tasks, projects, messages, calendar or ideas. Type @ to mention a teammate.'}</p>
               <div className="mt-5 space-y-2">{SUGGESTIONS[language === 'roman_urdu' ? 'roman_urdu' : 'english'].map(({ icon: Icon, text }) => <button key={text} type="button" onClick={() => void send(text, turns, context, conversationId)}
-                className="flex w-full items-center gap-3 rounded-xl border border-[#E5E7EB] px-3.5 py-3 text-left text-sm text-[#374151] transition-colors hover:border-[var(--primary)] hover:bg-[var(--primary-soft)]">
-                <Icon size={16} className="flex-shrink-0 text-[var(--primary)]" />{text}
+                className="flex w-full items-center gap-3 rounded-xl border border-[var(--ui-border)] px-3.5 py-3 text-left text-sm text-[var(--secondary-foreground)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--primary-soft)]">
+                <Icon size={16} className="flex-shrink-0 text-[var(--link)]" />{text}
               </button>)}</div>
             </div> : <div className="space-y-5">
               {turns.map((turn, index) => turn.role === 'user'
                 ? <div key={index} className="flex justify-end"><div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-[var(--primary)] px-3.5 py-2.5 text-sm text-white">{turn.content}</div></div>
                 : <div key={index} className="flex gap-2.5">
-                  <span className="mt-0.5 grid h-7 w-7 flex-shrink-0 place-items-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary)]"><Sparkles size={14} /></span>
+                  <span className="mt-0.5 grid h-7 w-7 flex-shrink-0 place-items-center rounded-lg bg-[var(--primary-soft)] text-[var(--link)]"><Sparkles size={14} /></span>
                   <div className="min-w-0 flex-1">
-                    <div className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[#111827]">{formatMessage(turn.content.replace(/\n{3,}/g, '\n\n'))}</div>
+                    <div className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--foreground)]">{formatMessage(turn.content.replace(/\n{3,}/g, '\n\n'))}</div>
                     {turn.proposals?.map((proposal) => <ProposalCard key={proposal.id} proposal={proposal} onConfirm={() => void confirm(index, proposal)} onCancel={() => void cancelProposal(index, proposal)} />)}
                   </div>
                 </div>)}
-              {busy && <div className="flex items-center gap-2.5 text-sm text-[#6B7280]"><span className="grid h-7 w-7 place-items-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary)]"><Loader2 size={14} className="animate-spin" /></span>Looking through your workspace…</div>}
+              {busy && <div className="flex items-center gap-2.5 text-sm text-[var(--muted-foreground)]"><span className="grid h-7 w-7 place-items-center rounded-lg bg-[var(--primary-soft)] text-[var(--link)]"><Loader2 size={14} className="animate-spin" /></span>Looking through your workspace…</div>}
             </div>}
           {error && <div role="alert" className="mt-4 flex items-start gap-2 rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-700">
             <span className="flex-1">{error}</span>
@@ -361,16 +361,16 @@ export function AssistantPanel() {
           </div>}
         </div>}
 
-        {view === 'chat' && <form onSubmit={(event) => { event.preventDefault(); void send(input, turns, context, conversationId) }} className="relative flex-shrink-0 border-t border-[#E5E7EB] p-3">
-          {mention && mentionMatches.length > 0 && <div role="listbox" aria-label="Mention a teammate" className="absolute bottom-full left-3 right-3 mb-1 overflow-hidden rounded-xl border border-[#E5E7EB] bg-white py-1 shadow-xl">
+        {view === 'chat' && <form onSubmit={(event) => { event.preventDefault(); void send(input, turns, context, conversationId) }} className="relative flex-shrink-0 border-t border-[var(--ui-border)] p-3">
+          {mention && mentionMatches.length > 0 && <div role="listbox" aria-label="Mention a teammate" className="absolute bottom-full left-3 right-3 mb-1 overflow-hidden rounded-xl border border-[var(--ui-border)] bg-[var(--surface)] py-1 shadow-xl">
             {mentionMatches.map((person, index) => <button key={person.id} type="button" role="option" aria-selected={index === mention.index} onMouseDown={(event) => { event.preventDefault(); pickMention(person.display_name) }}
-              className={cn('flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm', index === mention.index ? 'bg-[var(--primary-soft)]' : 'hover:bg-[#F3F4F6]')}>
+              className={cn('flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm', index === mention.index ? 'bg-[var(--primary-soft)]' : 'hover:bg-[var(--surface-muted)]')}>
               <Avatar src={person.avatar_url} name={person.display_name} size={24} status={person.status} />
-              <span className="min-w-0 flex-1 truncate font-medium text-[#111827]">{person.display_name}</span>
-              <span className="truncate text-xs text-[#9CA3AF]">{person.job_title}</span>
+              <span className="min-w-0 flex-1 truncate font-medium text-[var(--foreground)]">{person.display_name}</span>
+              <span className="truncate text-xs text-[var(--muted-foreground)]">{person.job_title}</span>
             </button>)}
           </div>}
-          <div className="flex items-end gap-2 rounded-2xl border border-[#E5E7EB] bg-white px-3 py-2 focus-within:border-[var(--primary)] focus-within:shadow-[0_0_0_3px_var(--focus-ring)]">
+          <div className="flex items-end gap-2 rounded-2xl border border-[var(--ui-border)] bg-[var(--surface)] px-3 py-2 focus-within:border-[var(--primary)] focus-within:shadow-[0_0_0_3px_var(--focus-ring)]">
             <textarea ref={inputRef} value={input} rows={1} maxLength={4000} disabled={busy}
               onChange={(event) => { setInput(event.target.value); updateMention(event.target.value, event.target.selectionStart); event.target.style.height = 'auto'; event.target.style.height = `${Math.min(event.target.scrollHeight, 140)}px` }}
               onKeyDown={(event) => {
@@ -382,15 +382,15 @@ export function AssistantPanel() {
                 if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(input, turns, context, conversationId) }
               }}
               placeholder="Ask anything about your work…" aria-label="Message Loop AI"
-              className="max-h-[140px] min-h-[24px] flex-1 resize-none bg-transparent py-1 text-sm text-[#111827] placeholder-[#9CA3AF] outline-none" />
+              className="max-h-[140px] min-h-[24px] flex-1 resize-none bg-transparent py-1 text-sm text-[var(--foreground)] placeholder-[#9CA3AF] outline-none" />
             <button type="submit" disabled={busy || !input.trim()} aria-label="Send" className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-full bg-[var(--primary)] text-white transition-opacity disabled:opacity-40"><ArrowUp size={16} /></button>
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1">
-            <div role="radiogroup" aria-label="Reply language" className="flex items-center rounded-lg bg-[#F3F4F6] p-0.5">
+            <div role="radiogroup" aria-label="Reply language" className="flex items-center rounded-lg bg-[var(--surface-muted)] p-0.5">
               {LANGUAGES.map(([value, label]) => <button key={value} type="button" role="radio" aria-checked={language === value} onClick={() => chooseLanguage(value)}
-                className={cn('rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors', language === value ? 'bg-white text-[#111827] shadow-sm' : 'text-[#6B7280] hover:text-[#111827]')}>{label}</button>)}
+                className={cn('rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors', language === value ? 'bg-[var(--surface)] text-[var(--foreground)] shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]')}>{label}</button>)}
             </div>
-            <p className="text-[11px] text-[#9CA3AF]">AI can make mistakes. Check important details.</p>
+            <p className="text-[11px] text-[var(--muted-foreground)]">AI can make mistakes. Check important details.</p>
           </div>
         </form>}
       </motion.aside>
@@ -400,21 +400,21 @@ export function AssistantPanel() {
 
 function ProposalCard({ proposal, onConfirm, onCancel }: { proposal: Proposal; onConfirm: () => void; onCancel: () => void }) {
   const done = proposal.state === 'created'
-  return <div className={cn('mt-3 rounded-xl border p-3.5', done ? 'border-emerald-200 bg-emerald-50' : proposal.state === 'cancelled' ? 'border-[#E5E7EB] bg-[#F9FAFB] opacity-60' : 'border-[var(--primary)]/40 bg-[var(--primary-soft)]')}>
-    <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">{done ? 'Task created' : proposal.state === 'cancelled' ? 'Cancelled' : 'New task: review and confirm'}</p>
-    <p className="mt-1 text-sm font-semibold text-[#111827]">{proposal.title}</p>
-    <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-[#4B5563]">
+  return <div className={cn('mt-3 rounded-xl border p-3.5', done ? 'border-emerald-200 bg-emerald-50' : proposal.state === 'cancelled' ? 'border-[var(--ui-border)] bg-[var(--surface-subtle)] opacity-60' : 'border-[var(--primary)]/40 bg-[var(--primary-soft)]')}>
+    <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">{done ? 'Task created' : proposal.state === 'cancelled' ? 'Cancelled' : 'New task: review and confirm'}</p>
+    <p className="mt-1 text-sm font-semibold text-[var(--foreground)]">{proposal.title}</p>
+    <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-[var(--secondary-foreground)]">
       <span className="flex items-center gap-1"><FolderKanban size={12} />{proposal.boardName}</span>
       <span className="flex items-center gap-1"><User size={12} />{proposal.assigneeName ?? 'Unassigned'}</span>
       <span className="flex items-center gap-1"><CalendarDays size={12} />{proposal.dueDate ?? 'No due date'}</span>
       <span className="capitalize">Priority: {proposal.priority}</span>
     </dl>
-    {proposal.description && <p className="mt-2 line-clamp-3 text-xs text-[#4B5563]">{proposal.description}</p>}
+    {proposal.description && <p className="mt-2 line-clamp-3 text-xs text-[var(--secondary-foreground)]">{proposal.description}</p>}
     {proposal.error && <p className="mt-2 text-xs font-medium text-red-600">{proposal.error}</p>}
     {done ? <Link href={`/projects?board=${proposal.boardId}&task=${proposal.createdTaskId}`} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"><Check size={13} />Open task</Link>
       : proposal.state !== 'cancelled' && <div className="mt-3 flex gap-2">
         <button type="button" onClick={onConfirm} disabled={proposal.state === 'saving'} className="flex h-8 items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 text-xs font-semibold text-white hover:bg-[var(--primary-hover)] disabled:opacity-60">{proposal.state === 'saving' ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}Confirm</button>
-        <button type="button" onClick={onCancel} disabled={proposal.state === 'saving'} className="h-8 rounded-lg px-3 text-xs font-semibold text-[#6B7280] hover:bg-white">Cancel</button>
+        <button type="button" onClick={onCancel} disabled={proposal.state === 'saving'} className="h-8 rounded-lg px-3 text-xs font-semibold text-[var(--muted-foreground)] hover:bg-[var(--surface)]">Cancel</button>
       </div>}
   </div>
 }

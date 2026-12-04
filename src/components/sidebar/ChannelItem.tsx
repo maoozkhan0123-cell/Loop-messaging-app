@@ -23,10 +23,10 @@ export function ChannelItem({ channel, isActive, href, isDM }: ChannelItemProps)
       className={cn(
         'flex items-center gap-1.5 px-2.5 h-7.5 rounded-lg text-xs transition-all select-none group',
         isActive
-          ? 'bg-white text-black font-bold shadow-xs'
+          ? 'bg-[var(--surface)] text-black font-bold shadow-xs'
           : unread
           ? 'text-white font-bold hover:bg-white/10'
-          : 'text-zinc-400 hover:bg-white/10 hover:text-zinc-200'
+          : 'text-[var(--muted-foreground)] hover:bg-white/10 hover:text-zinc-200'
       )}
     >
       {isDM ? (
@@ -48,7 +48,7 @@ export function ChannelItem({ channel, isActive, href, isDM }: ChannelItemProps)
       </span>
 
       {unread && !isActive && (
-        <span className="flex-shrink-0 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-white text-black text-[10px] font-bold">
+        <span className="flex-shrink-0 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-[var(--surface)] text-black text-[10px] font-bold">
           {(channel.unread_count ?? 0) > 99 ? '99+' : channel.unread_count}
         </span>
       )}

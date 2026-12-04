@@ -120,9 +120,10 @@ export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false, joins
           type="button"
           onClick={() => { onCloseSidebar(); closeMobileMenu(); router.push('/dashboard') }}
           aria-label="Loop home"
-          className={cn('mt-3 shrink-0 overflow-hidden rounded-lg bg-white transition-opacity hover:opacity-90', compact ? 'h-10 w-10' : 'mx-3 px-2')}
+          className={cn('mt-3 flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg transition-colors hover:bg-white/10', compact ? 'w-12' : 'mx-3 px-2')}
         >
-          <Image src={compact ? '/loop-logo.svg' : '/loop.svg'} alt="Loop" width={compact ? 40 : 136} height={compact ? 40 : 60} priority className="h-auto w-full" />
+          <Image src="/loop-mark.svg" alt="Loop" width={48} height={29} priority className="h-auto w-12 shrink-0" />
+          {!compact && <span className="text-[23px] font-semibold tracking-tight text-white">Loop</span>}
         </button>
 
       {/* Nav items */}
@@ -186,11 +187,11 @@ export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false, joins
               side="right"
               align="end"
               sideOffset={15}
-              className="z-50 bg-[#F8F8F8] rounded-xl shadow-2xl border border-[#E5E7EB] w-72 overflow-hidden outline-none"
+              className="z-50 bg-[var(--surface-muted)] rounded-xl shadow-2xl border border-[var(--ui-border)] w-72 overflow-hidden outline-none"
               style={{ paddingBottom: 4 }}
             >
               {/* Top info section */}
-              <div className="bg-white px-4 py-3 flex gap-3 items-start">
+              <div className="bg-[var(--surface)] px-4 py-3 flex gap-3 items-start">
                 {/* Avatar with upload overlay */}
                 <div className="relative flex-shrink-0 group/avatar">
                   <Avatar src={profile.avatar_url} name={profile.display_name} size={40} square status={profile.status} />
@@ -205,11 +206,11 @@ export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false, joins
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <div className="font-bold text-[#1D1C1D] text-[15px] truncate leading-tight">
+                  <div className="font-bold text-[var(--foreground)] text-[15px] truncate leading-tight">
                     {profile.display_name}
                   </div>
-                  {profile.email && <div className="mt-0.5 truncate text-[11px] text-[#8A878A]">{profile.email}</div>}
-                  <div className="flex items-center gap-1.5 text-[13px] text-[#6B7280] mt-0.5">
+                  {profile.email && <div className="mt-0.5 truncate text-[11px] text-[var(--muted-foreground)]">{profile.email}</div>}
+                  <div className="flex items-center gap-1.5 text-[13px] text-[var(--muted-foreground)] mt-0.5">
                     <span className="w-2 h-2 rounded-full" style={{ background: statusColor }} />
                     <span className="capitalize">{profile.status === 'away' ? 'Away' : 'Active'}</span>
                   </div>
@@ -223,24 +224,24 @@ export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false, joins
                 </div>
               </div>
 
-              <div className="px-4 py-2 bg-white">
-                <button type="button" onClick={handleStatusToggle} className="w-full flex items-center gap-2 border border-[#9CA3AF] rounded-md px-3 h-9 text-[#6B7280] hover:bg-[#F8F8F8] transition-colors text-[13px]">
+              <div className="px-4 py-2 bg-[var(--surface)]">
+                <button type="button" onClick={handleStatusToggle} className="w-full flex items-center gap-2 border border-[#9CA3AF] rounded-md px-3 h-9 text-[var(--muted-foreground)] hover:bg-[var(--surface-muted)] transition-colors text-[13px]">
                   <Smile size={16} />
                   Update your status
                 </button>
               </div>
-              <div className="bg-white pb-2 px-1">
+              <div className="bg-[var(--surface)] pb-2 px-1">
                 <MenuItem onClick={handleStatusToggle} label={<span>Set yourself as <span className="font-bold">{preferences.availability === 'away' ? 'active' : 'away'}</span></span>} />
                 {/* Notifications toggle row */}
                 <button
                   type="button"
                   onClick={toggleNotif}
-                  className="w-full flex items-center justify-between px-3 h-9 rounded text-[13px] text-[#1D1C1D] hover:bg-[#289ED8] hover:text-white group transition-none"
+                  className="w-full flex items-center justify-between px-3 h-9 rounded text-[13px] text-[var(--foreground)] hover:bg-[#289ED8] hover:text-white group transition-none"
                 >
                   <div className="flex items-center gap-2">
                     {notifEnabled
                       ? <Bell size={14} className="text-[#289ED8] group-hover:text-white" />
-                      : <BellOff size={14} className="text-[#9CA3AF] group-hover:text-white" />
+                      : <BellOff size={14} className="text-[var(--muted-foreground)] group-hover:text-white" />
                     }
                     <span>Notifications</span>
                   </div>
@@ -249,7 +250,7 @@ export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false, joins
                     notifEnabled ? 'bg-[#289ED8] group-hover:bg-white/30' : 'bg-[#D1D5DB] group-hover:bg-white/30'
                   )}>
                     <span className={cn(
-                      'absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all',
+                      'absolute top-0.5 w-4 h-4 bg-[var(--surface)] rounded-full shadow transition-all',
                       notifEnabled ? 'left-[18px]' : 'left-0.5'
                     )} />
                   </div>
@@ -259,7 +260,7 @@ export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false, joins
                 )}
               </div>
 
-              <div className="h-px bg-[#E5E7EB] my-1" />
+              <div className="h-px bg-[var(--ui-border)] my-1" />
 
               <div className="px-1 py-1">
                 <MenuItem onClick={() => { setMenuOpen(false); router.push('/profile') }} label="Profile" />
@@ -267,7 +268,7 @@ export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false, joins
                 <MenuItem onClick={() => { setMenuOpen(false); window.dispatchEvent(new Event('open-search')) }} label="Keyboard shortcuts & commands" rightLabel="Ctrl K" />
               </div>
 
-              <div className="h-px bg-[#E5E7EB] my-1" />
+              <div className="h-px bg-[var(--ui-border)] my-1" />
 
               <div className="px-1 py-1">
                 <MenuItem onClick={handleSignOut} label="Sign out" />
@@ -275,7 +276,7 @@ export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false, joins
 
               <button
                 onClick={() => setMenuOpen(false)}
-                className="absolute top-2 right-2 p-1 rounded hover:bg-[#F3F4F6] text-[#6B7280]"
+                className="absolute top-2 right-2 p-1 rounded hover:bg-[var(--surface-muted)] text-[var(--muted-foreground)]"
               >
                 <X size={16} />
               </button>
@@ -293,13 +294,13 @@ function MenuItem({ onClick, label, rightLabel, icon }: { onClick: () => void; l
     <button
       type="button"
       onClick={onClick}
-      className="w-full flex items-center justify-between px-3 h-7 rounded text-[13px] text-[#1D1C1D] hover:bg-[#289ED8] hover:text-white group transition-none"
+      className="w-full flex items-center justify-between px-3 h-7 rounded text-[13px] text-[var(--foreground)] hover:bg-[#289ED8] hover:text-white group transition-none"
     >
       <div className="flex items-center gap-2">
         {icon && <span className="rotate-45 block">🚀</span>}
         {label}
       </div>
-      {rightLabel && <span className="text-[#6B7280] group-hover:text-white/80">{rightLabel}</span>}
+      {rightLabel && <span className="text-[var(--muted-foreground)] group-hover:text-white/80">{rightLabel}</span>}
     </button>
   )
 }

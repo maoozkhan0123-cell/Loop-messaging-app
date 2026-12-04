@@ -21,18 +21,18 @@ function renderInline(text: string, key: string, options: FormatOptions = {}): R
     if (start > last) out.push(text.slice(last, start))
     const token = match[0]
     const k = `${key}-${index++}`
-    if (match[1]) out.push(<code key={k} className="rounded bg-[#F3F4F6] px-1 py-0.5 font-mono text-[12.5px] text-[#E01E5A]">{token.slice(1, -1)}</code>)
+    if (match[1]) out.push(<code key={k} className="rounded bg-[var(--surface-muted)] px-1 py-0.5 font-mono text-[12.5px] text-[var(--link)]">{token.slice(1, -1)}</code>)
     else if (match[2]) out.push(<strong key={k} className="font-bold">{renderInline(token.slice(2, -2), k, options)}</strong>)
     else if (match[3]) out.push(<s key={k}>{renderInline(token.slice(2, -2), k, options)}</s>)
     else if (match[4] || match[5]) out.push(<em key={k}>{renderInline(token.slice(1, -1), k, options)}</em>)
     else if (match[8]) {
       const isMe = !!options.me && token.slice(1).toLowerCase() === options.me.toLowerCase()
-      out.push(<span key={k} className={isMe ? 'rounded bg-amber-100 px-0.5 font-semibold text-amber-900' : 'rounded bg-[#EBF5FF] px-0.5 font-semibold text-[#1D6FD6]'}>{token}</span>)
+      out.push(<span key={k} className={isMe ? 'rounded bg-[var(--mention-surface)] px-0.5 font-semibold text-[var(--mention-foreground)]' : 'rounded bg-[var(--primary-soft)] px-0.5 font-semibold text-[var(--link)]'}>{token}</span>)
     }
     else if (match[6]) {
       const [, label, url] = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/) ?? []
-      out.push(<a key={k} href={safeHref(url)} target="_blank" rel="noreferrer noopener" className="text-[#3589FA] hover:underline">{label}</a>)
-    } else out.push(<a key={k} href={safeHref(token)} target="_blank" rel="noreferrer noopener" className="break-all text-[#3589FA] hover:underline">{token}</a>)
+      out.push(<a key={k} href={safeHref(url)} target="_blank" rel="noreferrer noopener" className="text-[var(--link)] hover:underline">{label}</a>)
+    } else out.push(<a key={k} href={safeHref(token)} target="_blank" rel="noreferrer noopener" className="break-all text-[var(--link)] hover:underline">{token}</a>)
     last = start + token.length
   }
   if (last < text.length) out.push(text.slice(last))
@@ -49,12 +49,12 @@ function renderLines(text: string, key: string, options: FormatOptions = {}): Re
     const heading = line.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/)
     if (heading) {
       const size = heading[1].length <= 2 ? 'text-[15px]' : 'text-[14px]'
-      out.push(<span key={k} role="heading" aria-level={heading[1].length} className={`mt-1 block font-bold text-[#111827] ${size}`}>{renderInline(heading[2], k, options)}</span>)
+      out.push(<span key={k} role="heading" aria-level={heading[1].length} className={`mt-1 block font-bold text-[var(--foreground)] ${size}`}>{renderInline(heading[2], k, options)}</span>)
       i++
       continue
     }
     if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) {
-      out.push(<hr key={k} className="my-2 border-[#E5E7EB]" />)
+      out.push(<hr key={k} className="my-2 border-[var(--ui-border)]" />)
       i++
       continue
     }
@@ -65,10 +65,10 @@ function renderLines(text: string, key: string, options: FormatOptions = {}): Re
       const rows: string[][] = []
       i += 2
       while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) rows.push(cells(lines[i++]))
-      out.push(<div key={k} className="my-1.5 overflow-x-auto whitespace-normal rounded-lg border border-[#E5E7EB]">
+      out.push(<div key={k} className="my-1.5 overflow-x-auto whitespace-normal rounded-lg border border-[var(--ui-border)]">
         <table className="w-full border-collapse text-left text-[13px]">
-          <thead className="bg-[#F8FAFC]"><tr>{header.map((cell, n) => <th key={n} className="border-b border-[#E5E7EB] px-2.5 py-1.5 font-semibold text-[#374151]">{renderInline(cell, `${k}-h${n}`, options)}</th>)}</tr></thead>
-          <tbody>{rows.map((row, r) => <tr key={r} className="border-b border-[#F1F5F9] last:border-0">{header.map((_, n) => <td key={n} className="px-2.5 py-1.5 align-top">{renderInline(row[n] ?? '', `${k}-${r}-${n}`, options)}</td>)}</tr>)}</tbody>
+          <thead className="bg-[var(--surface-subtle)]"><tr>{header.map((cell, n) => <th key={n} className="border-b border-[var(--ui-border)] px-2.5 py-1.5 font-semibold text-[var(--secondary-foreground)]">{renderInline(cell, `${k}-h${n}`, options)}</th>)}</tr></thead>
+          <tbody>{rows.map((row, r) => <tr key={r} className="border-b border-[var(--ui-border)] last:border-0">{header.map((_, n) => <td key={n} className="px-2.5 py-1.5 align-top">{renderInline(row[n] ?? '', `${k}-${r}-${n}`, options)}</td>)}</tr>)}</tbody>
         </table>
       </div>)
       continue
@@ -76,7 +76,7 @@ function renderLines(text: string, key: string, options: FormatOptions = {}): Re
     if (/^>\s?/.test(line)) {
       const quote: string[] = []
       while (i < lines.length && /^>\s?/.test(lines[i])) quote.push(lines[i++].replace(/^>\s?/, ''))
-      out.push(<blockquote key={k} className="my-0.5 border-l-4 border-[#D1D5DB] pl-3 text-[#4B5563]">{quote.map((q, n) => <Fragment key={n}>{n > 0 && <br />}{renderInline(q, `${k}-${n}`, options)}</Fragment>)}</blockquote>)
+      out.push(<blockquote key={k} className="my-0.5 border-l-4 border-[var(--control-border)] pl-3 text-[var(--secondary-foreground)]">{quote.map((q, n) => <Fragment key={n}>{n > 0 && <br />}{renderInline(q, `${k}-${n}`, options)}</Fragment>)}</blockquote>)
       continue
     }
     if (/^\s*[-*•]\s+/.test(line)) {
@@ -104,7 +104,7 @@ export function formatMessage(body: string, options: FormatOptions = {}): ReactN
   const closed = parts.length % 2 === 1
   return parts.map((part, index) => {
     if (index % 2 === 1 && (closed || index < parts.length - 1)) {
-      return <pre key={index} className="my-1 overflow-x-auto whitespace-pre rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] p-3 font-mono text-[12.5px] leading-5 text-[#1F2937]">{part.replace(/^\n/, '').replace(/\n$/, '')}</pre>
+      return <pre key={index} className="my-1 overflow-x-auto whitespace-pre rounded-lg border border-[var(--ui-border)] bg-[var(--surface-subtle)] p-3 font-mono text-[12.5px] leading-5 text-[var(--foreground)]">{part.replace(/^\n/, '').replace(/\n$/, '')}</pre>
     }
     const text = index % 2 === 1 ? '```' + part : part
     return <Fragment key={index}>{renderLines(index > 0 ? text.replace(/^\n/, '') : text, String(index), options)}</Fragment>

@@ -85,11 +85,11 @@ export function CommandPalette() {
           <Dialog.Title className="sr-only">Quick navigation</Dialog.Title>
           <Dialog.Description className="sr-only">Find a page, conversation or workspace command.</Dialog.Description>
           <Command
-            className="w-full bg-white rounded-xl shadow-2xl border border-[#E5E7EB] overflow-hidden"
+            className="w-full bg-[var(--surface)] rounded-xl shadow-2xl border border-[var(--ui-border)] overflow-hidden"
             shouldFilter={false}
           >
-            <div className="flex items-center gap-2 px-4 border-b border-[#E5E7EB]">
-              <Search size={16} className="text-[#9CA3AF] flex-shrink-0" />
+            <div className="flex items-center gap-2 px-4 border-b border-[var(--ui-border)]">
+              <Search size={16} className="text-[var(--muted-foreground)] flex-shrink-0" />
               <Command.Input
                 value={query}
                 onValueChange={setQuery}
@@ -97,35 +97,35 @@ export function CommandPalette() {
                 className="flex-1 py-3.5 text-sm focus:outline-none placeholder-[#9CA3AF]"
               />
               {query && (
-                <button onClick={() => setQuery('')} className="text-[#9CA3AF] hover:text-[#6B7280]">
+                <button onClick={() => setQuery('')} className="text-[var(--muted-foreground)] hover:text-[var(--muted-foreground)]">
                   <X size={14} />
                 </button>
               )}
-              <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-[#F3F4F6] border border-[#E5E7EB] rounded text-[#6B7280]">
+              <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-[var(--surface-muted)] border border-[var(--ui-border)] rounded text-[var(--muted-foreground)]">
                 ESC
               </kbd>
             </div>
 
             <Command.List className="max-h-80 overflow-y-auto py-1">
-              <Command.Empty className="py-8 text-center text-sm text-[#9CA3AF]">
+              <Command.Empty className="py-8 text-center text-sm text-[var(--muted-foreground)]">
                 No results for &quot;{query}&quot;
               </Command.Empty>
 
               {(actions.length > 0 || showPreferences || showSearch) && (
-                <Command.Group heading={<span className="px-4 py-1.5 text-[11px] font-semibold text-[#9CA3AF] uppercase tracking-wider block">Navigate</span>}>
+                <Command.Group heading={<span className="px-4 py-1.5 text-[11px] font-semibold text-[var(--muted-foreground)] uppercase tracking-wider block">Navigate</span>}>
                   {actions.map(({ label, href, icon: Icon }) => (
-                    <Command.Item key={href} value={label} onSelect={() => navigateTo(href)} className="flex items-center gap-3 px-4 py-2 text-sm cursor-pointer data-[selected]:bg-[#EBF0FC]">
-                      <Icon size={15} className="text-[#6B7280]" /><span>{label}</span>
+                    <Command.Item key={href} value={label} onSelect={() => navigateTo(href)} className="flex items-center gap-3 px-4 py-2 text-sm cursor-pointer data-[selected]:bg-[var(--primary-soft)]">
+                      <Icon size={15} className="text-[var(--muted-foreground)]" /><span>{label}</span>
                     </Command.Item>
                   ))}
                   {showPreferences && (
-                    <Command.Item value="Preferences settings" onSelect={() => { setOpen(false); window.dispatchEvent(new Event('bysync:open-preferences')) }} className="flex items-center gap-3 px-4 py-2 text-sm cursor-pointer data-[selected]:bg-[#EBF0FC]">
-                      <Settings size={15} className="text-[#6B7280]" /><span>Open Preferences</span><kbd className="ml-auto text-[10px] text-[#9CA3AF]">Ctrl ,</kbd>
+                    <Command.Item value="Preferences settings" onSelect={() => { setOpen(false); window.dispatchEvent(new Event('bysync:open-preferences')) }} className="flex items-center gap-3 px-4 py-2 text-sm cursor-pointer data-[selected]:bg-[var(--primary-soft)]">
+                      <Settings size={15} className="text-[var(--muted-foreground)]" /><span>Open Preferences</span><kbd className="ml-auto text-[10px] text-[var(--muted-foreground)]">Ctrl ,</kbd>
                     </Command.Item>
                   )}
                   {showSearch && (
-                    <Command.Item value="Search workspace messages" onSelect={() => { setOpen(false); window.dispatchEvent(new Event('open-global-search')) }} className="flex items-center gap-3 px-4 py-2 text-sm cursor-pointer data-[selected]:bg-[#EBF0FC]">
-                      <ScanSearch size={15} className="text-[#6B7280]"/><span>Search messages</span><kbd className="ml-auto text-[10px] text-[#9CA3AF]">Ctrl F</kbd>
+                    <Command.Item value="Search workspace messages" onSelect={() => { setOpen(false); window.dispatchEvent(new Event('open-global-search')) }} className="flex items-center gap-3 px-4 py-2 text-sm cursor-pointer data-[selected]:bg-[var(--primary-soft)]">
+                      <ScanSearch size={15} className="text-[var(--muted-foreground)]"/><span>Search messages</span><kbd className="ml-auto text-[10px] text-[var(--muted-foreground)]">Ctrl F</kbd>
                     </Command.Item>
                   )}
                 </Command.Group>
@@ -134,7 +134,7 @@ export function CommandPalette() {
               {filteredPublic.length > 0 && (
                 <Command.Group
                   heading={
-                    <span className="px-4 py-1.5 text-[11px] font-semibold text-[#9CA3AF] uppercase tracking-wider block">
+                    <span className="px-4 py-1.5 text-[11px] font-semibold text-[var(--muted-foreground)] uppercase tracking-wider block">
                       Channels
                     </span>
                   }
@@ -144,16 +144,16 @@ export function CommandPalette() {
                       key={channel.id}
                       value={channel.id}
                       onSelect={() => navigate(channel)}
-                      className="flex items-center gap-3 px-4 py-2 text-sm cursor-pointer hover:bg-[#F3F4F6] data-[selected]:bg-[#EBF0FC] transition-colors"
+                      className="flex items-center gap-3 px-4 py-2 text-sm cursor-pointer hover:bg-[var(--surface-muted)] data-[selected]:bg-[var(--primary-soft)] transition-colors"
                     >
                       {channel.type === 'private' ? (
-                        <Lock size={14} className="text-[#6B7280] flex-shrink-0" />
+                        <Lock size={14} className="text-[var(--muted-foreground)] flex-shrink-0" />
                       ) : (
-                        <Hash size={14} className="text-[#6B7280] flex-shrink-0" />
+                        <Hash size={14} className="text-[var(--muted-foreground)] flex-shrink-0" />
                       )}
-                      <span className="font-medium text-[#111827]">{channel.name}</span>
+                      <span className="font-medium text-[var(--foreground)]">{channel.name}</span>
                       {channel.topic && (
-                        <span className="text-[#9CA3AF] truncate text-xs ml-1">{channel.topic}</span>
+                        <span className="text-[var(--muted-foreground)] truncate text-xs ml-1">{channel.topic}</span>
                       )}
                     </Command.Item>
                   ))}
@@ -163,7 +163,7 @@ export function CommandPalette() {
               {filteredDMs.length > 0 && (
                 <Command.Group
                   heading={
-                    <span className="px-4 py-1.5 text-[11px] font-semibold text-[#9CA3AF] uppercase tracking-wider block">
+                    <span className="px-4 py-1.5 text-[11px] font-semibold text-[var(--muted-foreground)] uppercase tracking-wider block">
                       Direct Messages
                     </span>
                   }
@@ -175,7 +175,7 @@ export function CommandPalette() {
                         key={channel.id}
                         value={channel.id}
                         onSelect={() => navigate(channel)}
-                        className="flex items-center gap-3 px-4 py-2 text-sm cursor-pointer hover:bg-[#F3F4F6] data-[selected]:bg-[#EBF0FC] transition-colors"
+                        className="flex items-center gap-3 px-4 py-2 text-sm cursor-pointer hover:bg-[var(--surface-muted)] data-[selected]:bg-[var(--primary-soft)] transition-colors"
                       >
                         <Avatar
                           src={other?.avatar_url}
@@ -183,7 +183,7 @@ export function CommandPalette() {
                           size={20}
                           status={other?.status}
                         />
-                        <span className="font-medium text-[#111827]">{other?.display_name ?? channel.name ?? 'Group conversation'}</span>
+                        <span className="font-medium text-[var(--foreground)]">{other?.display_name ?? channel.name ?? 'Group conversation'}</span>
                       </Command.Item>
                     )
                   })}
@@ -191,7 +191,7 @@ export function CommandPalette() {
               )}
             </Command.List>
 
-            <div className="px-4 py-2 border-t border-[#E5E7EB] flex items-center gap-3 text-[10px] text-[#9CA3AF]">
+            <div className="px-4 py-2 border-t border-[var(--ui-border)] flex items-center gap-3 text-[10px] text-[var(--muted-foreground)]">
               <span><kbd className="font-mono">↑↓</kbd> Navigate</span>
               <span><kbd className="font-mono">↵</kbd> Open</span>
               <span><kbd className="font-mono">Esc</kbd> Close</span>

@@ -67,8 +67,20 @@ html, body {
   --surface: #ffffff;
   --surface-raised: #ffffff;
   --surface-muted: #f3f4f6;
+  --surface-subtle: #f9fafb;
+  --surface-hover: #edf1f6;
   --foreground: #17171a;
   --muted-foreground: #667085;
+  --secondary-foreground: #475467;
+  --link: #2163b1;
+  --control-border: #b9c5d4;
+  --info-surface: #ebf5ff;
+  --info-foreground: #17416b;
+  --mention-surface: #fef3c7;
+  --mention-foreground: #78350f;
+  --text-primary: var(--foreground);
+  --text-secondary: var(--secondary-foreground);
+  --text-muted: var(--muted-foreground);
   --ui-border: #e2e5e9;
   --primary: #2a66b4;
   --primary-hover: #1f5299;
@@ -92,8 +104,17 @@ html[data-theme='dark'] {
   --surface: #171a20;
   --surface-raised: #1e222a;
   --surface-muted: #242933;
+  --surface-subtle: #1c212a;
+  --surface-hover: #28313e;
   --foreground: #f4f5f7;
   --muted-foreground: #aab1bd;
+  --secondary-foreground: #c3cad5;
+  --link: #8cbcff;
+  --control-border: #536175;
+  --info-surface: #1b3048;
+  --info-foreground: #c0dfff;
+  --mention-surface: #493719;
+  --mention-foreground: #fde3a2;
   --ui-border: #303640;
   --primary-soft: rgba(42, 102, 180, .18);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
@@ -103,12 +124,6 @@ html[data-theme='dark'] {
 
 
 html[data-theme='dark'] body { background: var(--app-bg); color: var(--foreground); }
-html[data-theme='dark'] .bg-white { background-color: var(--surface); }
-html[data-theme='dark'] .text-\[\#111827\],
-html[data-theme='dark'] .text-\[\#1D1C1D\],
-html[data-theme='dark'] .text-\[\#1A1A2E\] { color: var(--foreground); }
-html[data-theme='dark'] .border-\[\#E5E7EB\],
-html[data-theme='dark'] .border-\[\#E8EAED\] { border-color: var(--ui-border); }
 
 /* Critical surfaces use explicit component styles so browser defaults can never
    turn controls black-on-dark while the saved theme is hydrating. */
@@ -195,16 +210,16 @@ html[data-density='compact'] .message-body { font-size: 13px; line-height: 1.35;
 body {
   font-family: var(--font-ui);
   font-size: 13px;
-  color: #1A1A2E;
-  background: #FFFFFF;
+  color: var(--foreground);
+  background: var(--surface);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.22); }
+::-webkit-scrollbar-thumb { background: var(--control-border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); }
 
 .sidebar-scroll {
   scrollbar-width: none;
@@ -237,8 +252,8 @@ input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='
   outline: none;
 }
 
-.message-body a { color: #289ED8; text-decoration: underline; }
-.message-body a:hover { color: #2B3990; }
+.message-body a { color: var(--link); text-decoration: underline; }
+.message-body a:hover { text-decoration-thickness: 2px; }
 
 /* Task Workspace 2.0: contain nested scrolling and respect device cutouts when
    the detail dialog occupies the full mobile viewport. */
@@ -358,8 +373,23 @@ input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='
 .message-editor b, .message-editor strong { font-weight: 700; }
 .message-editor ul { list-style: disc; padding-left: 1.5rem; }
 .message-editor ol { list-style: decimal; padding-left: 1.5rem; }
-.message-editor blockquote { border-left: 4px solid #D1D5DB; padding-left: 0.75rem; color: #4B5563; }
-.message-editor pre { margin: 0.25rem 0; padding: 0.5rem 0.75rem; border: 1px solid #E5E7EB; border-radius: 0.5rem; background: #F8FAFC; font-family: ui-monospace, monospace; font-size: 12.5px; white-space: pre-wrap; }
-.message-editor code { border-radius: 0.25rem; background: #F3F4F6; padding: 0.1rem 0.25rem; font-family: ui-monospace, monospace; font-size: 12.5px; color: #E01E5A; }
-.message-editor a { color: #3589FA; text-decoration: underline; }
+.message-editor blockquote { border-left: 4px solid var(--control-border); padding-left: 0.75rem; color: var(--secondary-foreground); }
+.message-editor pre { margin: 0.25rem 0; padding: 0.5rem 0.75rem; border: 1px solid var(--ui-border); border-radius: 0.5rem; background: var(--surface-subtle); font-family: ui-monospace, monospace; font-size: 12.5px; white-space: pre-wrap; }
+.message-editor code { border-radius: 0.25rem; background: var(--surface-muted); padding: 0.1rem 0.25rem; font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--link); }
+.message-editor a { color: var(--link); text-decoration: underline; }
+
+/* Emoji pickers follow Loop's saved theme rather than their default light UI. */
+html[data-theme] .EmojiPickerReact.epr-main {
+  --epr-bg-color: var(--surface);
+  --epr-text-color: var(--foreground);
+  --epr-picker-border-color: var(--ui-border);
+  --epr-category-label-bg-color: var(--surface);
+  --epr-category-label-text-color: var(--muted-foreground);
+  --epr-search-input-bg-color: var(--surface-muted);
+  --epr-search-input-bg-color-active: var(--surface-muted);
+  --epr-hover-bg-color: var(--surface-hover);
+  --epr-focus-bg-color: var(--surface-hover);
+  --epr-highlight-color: var(--link);
+  --epr-category-icon-active-color: var(--link);
+}
 

@@ -89,7 +89,7 @@ export default function InboxPage() {
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-8">
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-bold">Inbox</h1>
-          {unreadCount > 0 && <span className="rounded-full bg-[var(--primary-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--primary)]">{unreadCount} new</span>}
+          {unreadCount > 0 && <span className="rounded-full bg-[var(--primary-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--link)]">{unreadCount} new</span>}
         </div>
         <label className="flex h-9 w-full items-center gap-2 rounded-lg border border-[var(--ui-border)] bg-[var(--surface)] px-3 sm:w-72"><Search size={14} className="text-[var(--text-muted)]"/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter tasks" className="w-full bg-transparent text-sm outline-none"/></label>
       </div>
@@ -112,11 +112,11 @@ export default function InboxPage() {
               return <div key={item.id} role="button" tabIndex={0} onClick={() => open(item)} onKeyDown={(event) => { if (event.key === 'Enter') open(item) }} className="group flex h-11 cursor-pointer items-center gap-3 border-b border-[var(--ui-border)] px-4 last:border-b-0 hover:bg-[var(--surface-muted)] focus-visible:bg-[var(--surface-muted)] focus-visible:outline-none">
                 {item.done
                   ? <CircleCheck size={16} className="flex-shrink-0 fill-emerald-500 text-white"/>
-                  : <Diamond size={16} className={cn('flex-shrink-0', unread ? 'fill-[var(--primary-soft)] text-[var(--primary)]' : 'text-[var(--text-muted)]')}/>}
+                  : <Diamond size={16} className={cn('flex-shrink-0', unread ? 'fill-[var(--primary-soft)] text-[var(--link)]' : 'text-[var(--text-muted)]')}/>}
                 <span className={cn('min-w-0 flex-1 truncate text-sm md:max-w-[40%] md:flex-none md:basis-[40%]', unread ? 'font-semibold' : 'text-[var(--text-secondary)]')}>{item.task.title}</span>
                 <span className="hidden min-w-0 flex-1 items-center gap-2 truncate text-sm md:flex">
                   <User size={14} className="flex-shrink-0 text-[var(--text-muted)]"/>
-                  <span className="truncate"><span className={unread ? 'font-semibold' : 'text-[var(--text-secondary)]'}>{(item.activity === 'assigned' ? item.assigner : item.actor)?.display_name ?? 'Someone'}</span> <span className="text-[var(--primary)]">{ACTIVITY_TEXT[item.activity]}</span></span>
+                  <span className="truncate"><span className={unread ? 'font-semibold' : 'text-[var(--text-secondary)]'}>{(item.activity === 'assigned' ? item.assigner : item.actor)?.display_name ?? 'Someone'}</span> <span className="text-[var(--link)]">{ACTIVITY_TEXT[item.activity]}</span></span>
                 </span>
                 <span className="ml-auto flex flex-shrink-0 items-center gap-3">
                   <span className="hidden items-center gap-1 group-hover:flex">
@@ -130,7 +130,7 @@ export default function InboxPage() {
             })}
           </div>
         </div>)}
-      </div> : <div className="mt-2 max-w-sm"><span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]"><Inbox/></span><h2 className="mt-4 font-bold">{query ? 'No matching tasks' : tab === 'cleared' ? 'Nothing cleared' : tab === 'pending' ? 'No pending tasks' : 'You’re all caught up'}</h2><p className="mt-1 text-sm text-[var(--text-muted)]">{query ? 'Try a different search.' : tab === 'cleared' ? 'Tasks you clear will appear here.' : tab === 'pending' ? 'Every task assigned to you is done.' : 'Tasks assigned to you will appear here.'}</p></div>}
+      </div> : <div className="mt-2 max-w-sm"><span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--link)]"><Inbox/></span><h2 className="mt-4 font-bold">{query ? 'No matching tasks' : tab === 'cleared' ? 'Nothing cleared' : tab === 'pending' ? 'No pending tasks' : 'You’re all caught up'}</h2><p className="mt-1 text-sm text-[var(--text-muted)]">{query ? 'Try a different search.' : tab === 'cleared' ? 'Tasks you clear will appear here.' : tab === 'pending' ? 'Every task assigned to you is done.' : 'Tasks assigned to you will appear here.'}</p></div>}
     </section>
   </main>
 }

@@ -135,17 +135,17 @@ export function FileUpload({ channelId, destinationLabel, files, onClose, onComp
   }
 
   return (
-    <div className="mx-4 mb-3 border border-[#E5E7EB] rounded-lg bg-white overflow-hidden">
+    <div className="mx-4 mb-3 border border-[var(--ui-border)] rounded-lg bg-[var(--surface)] overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between px-3 py-2 bg-[#F9FAFB] border-b border-[#E5E7EB]">
-        <span className="text-sm font-medium text-[#111827]">
+      <div className="flex items-center justify-between px-3 py-2 bg-[var(--surface-subtle)] border-b border-[var(--ui-border)]">
+        <span className="text-sm font-medium text-[var(--foreground)]">
           Upload {files.length} file{files.length !== 1 ? 's' : ''}
         </span>
-        <button type="button" onClick={onClose} disabled={isSubmitting} aria-label="Close upload" className="p-1 rounded hover:bg-[#F3F4F6] text-[#6B7280] disabled:opacity-50">
+        <button type="button" onClick={onClose} disabled={isSubmitting} aria-label="Close upload" className="p-1 rounded hover:bg-[var(--surface-muted)] text-[var(--muted-foreground)] disabled:opacity-50">
           <X size={14} />
         </button>
       </div>
-      <div className="border-b border-[#E5E7EB] bg-[#F7FAFC] px-3 py-2 text-xs text-[#475467]">Sharing in <strong className="text-[#101828]">{destinationLabel}</strong></div>
+      <div className="border-b border-[var(--ui-border)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-[var(--secondary-foreground)]">Sharing in <strong className="text-[var(--foreground)]">{destinationLabel}</strong></div>
 
       {/* Error banner */}
       {submitError && (
@@ -160,17 +160,17 @@ export function FileUpload({ channelId, destinationLabel, files, onClose, onComp
         {uploads.map((upload, i) => (
           <div key={i} className="flex items-center gap-3">
             {isImageMime(upload.file.type) ? (
-              <ImageIcon size={16} className="text-[#3589FA] flex-shrink-0" />
+              <ImageIcon size={16} className="text-[var(--link)] flex-shrink-0" />
             ) : (
-              <File size={16} className="text-[#6B7280] flex-shrink-0" />
+              <File size={16} className="text-[var(--muted-foreground)] flex-shrink-0" />
             )}
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-medium text-[#111827] truncate">{upload.file.name}</p>
-              <p className="text-[10px] text-[#9CA3AF]">{formatFileSize(upload.file.size)}</p>
+              <p className="text-xs font-medium text-[var(--foreground)] truncate">{upload.file.name}</p>
+              <p className="text-[10px] text-[var(--muted-foreground)]">{formatFileSize(upload.file.size)}</p>
               {upload.error && <p className="text-[10px] text-red-500">{upload.error}</p>}
             </div>
             <div className="flex-shrink-0">
-              {upload.status === 'uploading' && <Loader2 size={14} className="animate-spin text-[#3589FA]" />}
+              {upload.status === 'uploading' && <Loader2 size={14} className="animate-spin text-[var(--link)]" />}
               {upload.status === 'done' && <span className="text-[#22C55E] text-xs">✓</span>}
               {upload.status === 'error' && <span className="text-red-500 text-xs">✗</span>}
             </div>
@@ -184,7 +184,7 @@ export function FileUpload({ channelId, destinationLabel, files, onClose, onComp
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Add a message (optional)"
-          className="w-full px-2 py-1.5 text-sm border border-[#E5E7EB] rounded focus:outline-none focus:border-[#3589FA]"
+          className="w-full px-2 py-1.5 text-sm border border-[var(--ui-border)] rounded focus:outline-none focus:border-[#3589FA]"
         />
       </div>
 
@@ -194,7 +194,7 @@ export function FileUpload({ channelId, destinationLabel, files, onClose, onComp
           type="button"
           onClick={partialComplete ? onComplete : onClose}
           disabled={isSubmitting}
-          className="px-3 h-7 text-xs border border-[#E5E7EB] rounded text-[#6B7280] hover:bg-[#F9FAFB] transition-colors"
+          className="px-3 h-7 text-xs border border-[var(--ui-border)] rounded text-[var(--muted-foreground)] hover:bg-[var(--surface-subtle)] transition-colors"
         >
           {partialComplete ? 'Done' : 'Cancel'}
         </button>
@@ -202,7 +202,7 @@ export function FileUpload({ channelId, destinationLabel, files, onClose, onComp
           type="button"
           onClick={handleUpload}
           disabled={isSubmitting || partialComplete}
-          className="px-3 h-7 text-xs bg-[#3589FA] text-white rounded hover:bg-[#2558C7] transition-colors disabled:opacity-50 flex items-center gap-1.5"
+          className="px-3 h-7 text-xs bg-[var(--primary)] text-white rounded hover:bg-[var(--primary-hover)] transition-colors disabled:opacity-50 flex items-center gap-1.5"
         >
           {isSubmitting ? <><Loader2 size={12} className="animate-spin" /> Uploading...</> : <><Upload size={12} /> Upload</>}
         </button>

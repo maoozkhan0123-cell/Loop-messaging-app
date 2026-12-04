@@ -115,8 +115,8 @@ export const Message = memo(function Message({
   if (!!message.deleted_at) {
     return (
       <div className="flex items-center gap-2.5 px-4 py-1 sm:px-6">
-        <span className="grid w-9 shrink-0 place-items-center text-[#D1D5DB]"><Trash2 size={13} /></span>
-        <p className="text-sm italic text-[#9CA3AF]">This message was deleted.</p>
+        <span className="grid w-9 shrink-0 place-items-center text-[var(--muted-foreground)]"><Trash2 size={13} /></span>
+        <p className="text-sm italic text-[var(--muted-foreground)]">This message was deleted.</p>
       </div>
     )
   }
@@ -127,7 +127,7 @@ export const Message = memo(function Message({
         className={cn(
           'group relative flex flex-col gap-1.5 px-4 sm:px-6 transition-colors',
           showHeader ? 'pt-2 pb-0.5' : 'py-0.5',
-          isEditing ? 'bg-[#f2c74433]' : 'hover:bg-[#F8FAFC]'
+          isEditing ? 'bg-[#f2c74433]' : 'hover:bg-[var(--surface-subtle)]'
         )}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -144,7 +144,7 @@ export const Message = memo(function Message({
           ) : (
             <div className="w-9 shrink-0 flex items-center justify-center">
               {hovered && !isEditing && (
-                <span className="text-[10px] text-[#9CA3AF] leading-none select-none">
+                <span className="text-[10px] text-[var(--muted-foreground)] leading-none select-none">
                   {formatShortTime(message.created_at)}
                 </span>
               )}
@@ -155,13 +155,13 @@ export const Message = memo(function Message({
           <div className="flex-1 min-w-0">
             {showHeader && (
               <div className="flex items-baseline gap-2 mb-0.5">
-                <span className="text-[14px] font-semibold text-[#111827] leading-snug">
+                <span className="text-[14px] font-semibold text-[var(--foreground)] leading-snug">
                   {profile?.display_name ?? 'Unknown'}
                 </span>
-                {isOwn && <span className="rounded bg-[#F3F4F6] px-1.5 text-[10px] font-semibold uppercase tracking-wide text-[#6B7280]">You</span>}
+                {isOwn && <span className="rounded bg-[var(--surface-muted)] px-1.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">You</span>}
                 <Tooltip.Root>
                   <Tooltip.Trigger asChild>
-                    <span tabIndex={0} className="text-xs text-[#9CA3AF] cursor-help leading-snug">
+                    <span tabIndex={0} className="text-xs text-[var(--muted-foreground)] cursor-help leading-snug">
                       {formatShortTime(message.created_at)}
                     </span>
                   </Tooltip.Trigger>
@@ -188,18 +188,18 @@ export const Message = memo(function Message({
                   rows={2}
                   autoFocus
                 />
-                <div className="flex items-center gap-2 mt-1 text-xs text-[#6B7280]">
+                <div className="flex items-center gap-2 mt-1 text-xs text-[var(--muted-foreground)]">
                   <span>Esc to cancel · Enter to save</span>
-                  <button type="button" onClick={() => void handleEdit()} className="flex items-center gap-1 text-[#3589FA] hover:underline">
+                  <button type="button" onClick={() => void handleEdit()} className="flex items-center gap-1 text-[var(--link)] hover:underline">
                     <Check size={12} /> Save
                   </button>
                   <button type="button" onClick={() => { setIsEditing(false); setEditBody(message.body ?? '') }} className="hover:underline">Cancel</button>
                 </div>
               </div>
             ) : (
-              <div className="text-[14px] text-[#111827] leading-relaxed whitespace-pre-wrap break-words">
+              <div className="text-[14px] text-[var(--foreground)] leading-relaxed whitespace-pre-wrap break-words">
                 {message.body ? formatMessage(message.body, { me: myName }) : null}
-                {message.edited_at && <span className="text-[11px] text-[#9CA3AF] ml-1">(edited)</span>}
+                {message.edited_at && <span className="text-[11px] text-[var(--muted-foreground)] ml-1">(edited)</span>}
               </div>
             )}
 
@@ -223,8 +223,8 @@ export const Message = memo(function Message({
                       className={cn(
                         'flex items-center gap-1 h-6 px-2 rounded-full border text-xs transition-colors select-none',
                         reacted
-                          ? 'bg-[#EBF5FF] border-[#3589FA] text-[#3589FA]'
-                          : 'bg-[#F3F4F6] border-transparent text-[#6B7280] hover:border-[#9CA3AF]'
+                          ? 'bg-[var(--primary-soft)] border-[#3589FA] text-[var(--link)]'
+                          : 'bg-[var(--surface-muted)] border-transparent text-[var(--muted-foreground)] hover:border-[var(--control-border)]'
                       )}
                     >
                       <span className="text-[13px]">{emoji}</span>
@@ -236,7 +236,7 @@ export const Message = memo(function Message({
                 <button
                   type="button"
                   onClick={() => setShowFullPicker(true)}
-                  className="flex items-center justify-center w-6 h-6 rounded-full border border-dashed border-[#D1D5DB] text-[#9CA3AF] hover:border-[#9CA3AF] hover:text-[#6B7280] transition-colors"
+                  className="flex items-center justify-center w-6 h-6 rounded-full border border-dashed border-[var(--control-border)] text-[var(--muted-foreground)] hover:border-[var(--control-border)] hover:text-[var(--muted-foreground)] transition-colors"
                 >
                   <Plus size={10} />
                 </button>
@@ -248,25 +248,25 @@ export const Message = memo(function Message({
               <button
                 type="button"
                 onClick={() => onThreadOpen(message)}
-                className="group/thread flex items-center gap-2 p-1 max-w-[600px] rounded hover:bg-white border border-transparent hover:border-[#E5E7EB] transition-all mt-0.5"
+                className="group/thread flex items-center gap-2 p-1 max-w-[600px] rounded hover:bg-[var(--surface)] border border-transparent hover:border-[var(--ui-border)] transition-all mt-0.5"
               >
-                <span className="text-xs font-bold text-[#3589FA]">
+                <span className="text-xs font-bold text-[var(--link)]">
                   {message.reply_count} {message.reply_count === 1 ? 'reply' : 'replies'}
                 </span>
-                <span className="text-xs text-[#9CA3AF] group-hover/thread:hidden">Last reply in thread</span>
-                <span className="text-xs text-[#9CA3AF] hidden group-hover/thread:inline">View thread</span>
-                <ChevronRight size={13} className="text-[#9CA3AF] ml-auto opacity-0 group-hover/thread:opacity-100 shrink-0" />
+                <span className="text-xs text-[var(--muted-foreground)] group-hover/thread:hidden">Last reply in thread</span>
+                <span className="text-xs text-[var(--muted-foreground)] hidden group-hover/thread:inline">View thread</span>
+                <ChevronRight size={13} className="text-[var(--muted-foreground)] ml-auto opacity-0 group-hover/thread:opacity-100 shrink-0" />
               </button>
             )}
           </div>
         </div>
 
-        {onCreateTask && !isEditing && <button type="button" onClick={() => onCreateTask(message)} aria-label="Create task from message" className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-[#6B7280] hover:bg-[#EBF5FF] hover:text-[#3589FA] md:hidden"><ListPlus size={13} />Create task</button>}
+        {onCreateTask && !isEditing && <button type="button" onClick={() => onCreateTask(message)} aria-label="Create task from message" className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-[var(--muted-foreground)] hover:bg-[var(--primary-soft)] hover:text-[var(--link)] md:hidden"><ListPlus size={13} />Create task</button>}
 
         {/* ── Hover action toolbar: 5 quick emojis + edit/delete ── */}
         {hovered && !isEditing && (
           <div
-            className="absolute right-4 -top-4 flex max-w-[calc(100vw-32px)] flex-wrap items-center bg-white border border-[#E5E7EB] rounded-xl shadow-md px-1.5 py-0.5 z-10 gap-0.5"
+            className="absolute right-4 -top-4 flex max-w-[calc(100vw-32px)] flex-wrap items-center bg-[var(--surface)] border border-[var(--ui-border)] rounded-xl shadow-md px-1.5 py-0.5 z-10 gap-0.5"
           >
             {/* Quick reactions */}
             {QUICK_REACTIONS.map((emoji) => (
@@ -274,7 +274,7 @@ export const Message = memo(function Message({
                 key={emoji}
                 type="button"
                 onClick={() => handleQuickReact(emoji)}
-                className="w-7 h-7 flex items-center justify-center rounded-lg text-[16px] hover:bg-[#F3F4F6] transition-colors"
+                className="w-7 h-7 flex items-center justify-center rounded-lg text-[16px] hover:bg-[var(--surface-muted)] transition-colors"
                 title={`React with ${emoji}`}
               >
                 {emoji}
@@ -286,13 +286,13 @@ export const Message = memo(function Message({
               ref={plusBtnRef}
               type="button"
               onClick={() => setShowFullPicker((v) => !v)}
-              className="w-7 h-7 flex items-center justify-center rounded-lg text-[#9CA3AF] hover:text-[#6B7280] hover:bg-[#F3F4F6] transition-colors"
+              className="w-7 h-7 flex items-center justify-center rounded-lg text-[var(--muted-foreground)] hover:text-[var(--muted-foreground)] hover:bg-[var(--surface-muted)] transition-colors"
               title="More reactions"
             >
               <Plus size={14} />
             </button>
 
-            <div className="w-px h-4 bg-[#E5E7EB] mx-0.5" />
+            <div className="w-px h-4 bg-[var(--ui-border)] mx-0.5" />
 
             {/* Thread reply — channels only */}
             {onThreadOpen && (
@@ -359,7 +359,7 @@ function ActionBtn({ label, onClick, children, danger, active }: { label: string
           onClick={onClick}
           className={cn(
             'w-7 h-7 flex items-center justify-center rounded-lg transition-colors',
-            danger ? 'text-[#9CA3AF] hover:text-red-500 hover:bg-red-50' : active ? 'bg-[var(--primary-soft)] text-[var(--primary)]' : 'text-[#9CA3AF] hover:text-[#111827] hover:bg-[#F3F4F6]'
+            danger ? 'text-[var(--muted-foreground)] hover:text-red-500 hover:bg-red-50' : active ? 'bg-[var(--primary-soft)] text-[var(--link)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--surface-muted)]'
           )}
         >
           {children}
@@ -378,12 +378,12 @@ function ImageAttachment({ url, attachment }: { url: string; attachment: Attachm
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
   return (
-    <div className="rounded-xl overflow-hidden border border-[#E5E7EB] max-w-xs group/img relative">
+    <div className="rounded-xl overflow-hidden border border-[var(--ui-border)] max-w-xs group/img relative">
       <ImagePreview url={url} name={attachment.file_name}>
       <button type="button" aria-label={`Preview ${attachment.file_name}`} title="Open image preview" className="block max-w-full cursor-zoom-in text-left focus-visible:outline-2 focus-visible:outline-[#3589FA]">
       <span aria-hidden="true" className="absolute left-1.5 top-1.5 z-[1] flex items-center gap-1 rounded-lg bg-black/60 px-2 py-1.5 text-[11px] font-medium text-white"><Maximize2 size={13} />Preview</span>
       {!loaded && !failed && (
-        <div className="w-64 h-40 bg-[#F3F4F6] animate-pulse rounded-xl" />
+        <div className="w-64 h-40 bg-[var(--surface-muted)] animate-pulse rounded-xl" />
       )}
       {/* Attachment URLs are signed and short-lived. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -397,7 +397,7 @@ function ImageAttachment({ url, attachment }: { url: string; attachment: Attachm
         className={cn('max-w-full object-contain transition-opacity duration-200', loaded ? 'opacity-100' : 'opacity-0 absolute inset-0')}
         style={{ maxHeight: 280 }}
       />
-      {failed && <span className="block p-4 text-sm text-[#6B7280]">Open image preview</span>}
+      {failed && <span className="block p-4 text-sm text-[var(--muted-foreground)]">Open image preview</span>}
       </button>
       </ImagePreview>
       <a
@@ -421,7 +421,7 @@ function AttachmentCard({ attachment, showInlineImages, showPreview }: { attachm
   }
 
   if (isLoading || !url) {
-    return <div className="w-64 h-14 bg-[#F3F4F6] animate-pulse rounded-xl" />
+    return <div className="w-64 h-14 bg-[var(--surface-muted)] animate-pulse rounded-xl" />
   }
 
   if (isImage && showInlineImages && showPreview) {
@@ -433,16 +433,16 @@ function AttachmentCard({ attachment, showInlineImages, showPreview }: { attachm
   }
 
   return (
-    <div className="flex items-center gap-3 p-3 border border-[#E5E7EB] rounded-xl max-w-xs bg-[#F9FAFB] group/file">
-      <div className="w-9 h-9 rounded-lg bg-[#EBF5FF] flex items-center justify-center flex-shrink-0">
-        <Paperclip size={15} className="text-[#3589FA]" />
+    <div className="flex items-center gap-3 p-3 border border-[var(--ui-border)] rounded-xl max-w-xs bg-[var(--surface-subtle)] group/file">
+      <div className="w-9 h-9 rounded-lg bg-[var(--primary-soft)] flex items-center justify-center flex-shrink-0">
+        <Paperclip size={15} className="text-[var(--link)]" />
       </div>
       <div className="flex-1 min-w-0">
-        {isImage ? <ImagePreview url={url} name={attachment.file_name}><button type="button" aria-label={`Preview ${attachment.file_name}`} className="block max-w-full truncate text-left text-[13px] font-medium text-[#111827] hover:underline">{attachment.file_name}</button></ImagePreview> : <p className="text-[13px] font-medium text-[#111827] truncate">{attachment.file_name}</p>}
-        <p className="text-[11px] text-[#9CA3AF]">{formatFileSize(attachment.size_bytes)}</p>
+        {isImage ? <ImagePreview url={url} name={attachment.file_name}><button type="button" aria-label={`Preview ${attachment.file_name}`} className="block max-w-full truncate text-left text-[13px] font-medium text-[var(--foreground)] hover:underline">{attachment.file_name}</button></ImagePreview> : <p className="text-[13px] font-medium text-[var(--foreground)] truncate">{attachment.file_name}</p>}
+        <p className="text-[11px] text-[var(--muted-foreground)]">{formatFileSize(attachment.size_bytes)}</p>
       </div>
       <a href={url} download={attachment.file_name}
-        className="w-7 h-7 flex items-center justify-center rounded-lg text-[#6B7280] hover:text-[#3589FA] hover:bg-[#EBF5FF] transition-colors opacity-0 group-hover/file:opacity-100"
+        className="w-7 h-7 flex items-center justify-center rounded-lg text-[var(--muted-foreground)] hover:text-[var(--link)] hover:bg-[var(--primary-soft)] transition-colors opacity-0 group-hover/file:opacity-100"
       >
         <Download size={13} />
       </a>
@@ -476,7 +476,7 @@ function AudioPlayer({ url }: { url: string }) {
   const progress = duration ? (current / duration) * 100 : 0
 
   return (
-    <div className="flex items-center gap-2.5 bg-[#F3F4F6] rounded-2xl px-3 py-2.5 w-[240px]">
+    <div className="flex items-center gap-2.5 bg-[var(--surface-muted)] rounded-2xl px-3 py-2.5 w-[240px]">
       <audio
         ref={audioRef}
         src={url}
@@ -487,7 +487,7 @@ function AudioPlayer({ url }: { url: string }) {
       <button
         type="button"
         onClick={toggle}
-        className="w-8 h-8 rounded-full bg-[#3589FA] flex items-center justify-center flex-shrink-0 hover:bg-[#2575E8] transition-colors"
+        className="w-8 h-8 rounded-full bg-[var(--primary)] flex items-center justify-center flex-shrink-0 hover:bg-[var(--primary-hover)] transition-colors"
       >
         {playing
           ? <Pause size={13} className="text-white" />
@@ -497,21 +497,21 @@ function AudioPlayer({ url }: { url: string }) {
       <div className="flex-1 flex flex-col gap-1.5 min-w-0">
         {/* Progress bar — clickable */}
         <div
-          className="h-1 bg-[#D1D5DB] rounded-full cursor-pointer relative"
+          className="h-1 bg-[var(--ui-border)] rounded-full cursor-pointer relative"
           onClick={handleSeek}
         >
           <div
-            className="absolute left-0 top-0 h-full bg-[#3589FA] rounded-full transition-all"
+            className="absolute left-0 top-0 h-full bg-[var(--primary)] rounded-full transition-all"
             style={{ width: `${progress}%` }}
           />
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-[10px] text-[#9CA3AF]">{fmt(current)}</span>
-          <span className="text-[10px] text-[#9CA3AF]">{fmt(duration)}</span>
+          <span className="text-[10px] text-[var(--muted-foreground)]">{fmt(current)}</span>
+          <span className="text-[10px] text-[var(--muted-foreground)]">{fmt(duration)}</span>
         </div>
       </div>
 
-      <Mic size={12} className="text-[#9CA3AF] flex-shrink-0" />
+      <Mic size={12} className="text-[var(--muted-foreground)] flex-shrink-0" />
     </div>
   )
 }
