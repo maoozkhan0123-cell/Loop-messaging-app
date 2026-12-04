@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
-import { Home, MessagesSquare, FolderOpen, Smile, X, Camera, Loader2, Bell, BellOff, Kanban, Lightbulb, Users, Settings, CalendarDays } from 'lucide-react'
+import { Home, MessagesSquare, Files, Smile, X, Camera, Loader2, Bell, BellOff, Kanban, Lightbulb, UsersRound, Settings, CalendarDays } from 'lucide-react'
 import * as Popover from '@radix-ui/react-popover'
 import { Avatar } from '@/components/ui/Avatar'
 import { useProfile, useUpdateProfile } from '@/hooks/useProfile'
@@ -20,16 +20,13 @@ import { useChannels } from '@/hooks/useChannels'
 interface IconRailProps {
   onOpenSidebar: () => void
   onCloseSidebar: () => void
-  /** Narrow icon-over-label rail (used in the mobile drawer). */
+  /** Slightly narrower rail for the mobile drawer. */
   compact?: boolean
-  /** The workspace sidebar is open beside the rail, so the active tab joins into it instead of the page. */
-  joinsSidebar?: boolean
 }
 
-const RAIL_BG = '#171936'
-const SIDEBAR_BG = '#20234A'
+const RAIL_BG = '#202024'
 
-export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false, joinsSidebar = false }: IconRailProps) {
+export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false }: IconRailProps) {
   const pathname = usePathname()
   const router = useRouter()
   const { closeMobileMenu } = useMobileNav()
@@ -112,31 +109,31 @@ export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false, joins
 
   return (
     <aside
-      className={cn('flex flex-col flex-shrink-0 relative z-20', compact ? 'items-center' : 'items-stretch')}
-      style={{ width: compact ? 70 : 176, background: RAIL_BG, height: '100%', paddingBottom: 12, '--rail-tab': joinsSidebar ? SIDEBAR_BG : 'var(--app-bg)' } as React.CSSProperties}
+      className="relative z-20 flex shrink-0 flex-col items-center"
+      style={{ width: compact ? 70 : 80, background: RAIL_BG, height: '100%', paddingBottom: 12 }}
     >
       {/* Workspace logo */}
         <button
           type="button"
           onClick={() => { onCloseSidebar(); closeMobileMenu(); router.push('/dashboard') }}
           aria-label="Loop home"
-          className={cn('mt-3 flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg transition-colors hover:bg-white/10', compact ? 'w-12' : 'mx-3 px-2')}
+          className="mt-2 mb-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-white/10"
         >
           <Image src="/loop-mark.svg" alt="Loop" width={48} height={29} priority className="h-auto w-12 shrink-0" />
         </button>
 
       {/* Nav items */}
       <div
-        className={cn('min-h-0 w-full flex-1 overflow-y-auto overflow-x-hidden [scrollbar-width:none] flex flex-col', compact ? 'items-center gap-px pt-3' : 'gap-1 pt-6 pb-4')}
+        className="flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-x-hidden overflow-y-auto py-2 [scrollbar-width:none]"
       >
-        <RailBtn compact={compact} onDark={joinsSidebar} icon={Home} label="Home" isActive={isHome} onClick={() => { onCloseSidebar(); closeMobileMenu(); router.push('/dashboard') }} />
-        <RailBtn compact={compact} onDark={joinsSidebar} icon={MessagesSquare} label="Messages" unreadCount={unreadMessages} isActive={isMessages} onClick={() => { onOpenSidebar(); router.push('/messages') }} />
-        <RailBtn compact={compact} onDark={joinsSidebar} icon={Users} label="Team" isActive={pathname === '/people'} onClick={() => { onCloseSidebar(); closeMobileMenu(); router.push('/people') }} />
-        <RailBtn compact={compact} onDark={joinsSidebar} icon={FolderOpen} label="Files" isActive={pathname === '/files'} onClick={() => { onCloseSidebar(); closeMobileMenu(); router.push('/files') }} />
-        <RailBtn compact={compact} onDark={joinsSidebar} icon={Kanban} label="Projects" isActive={pathname === '/projects'} onClick={() => { onCloseSidebar(); closeMobileMenu(); router.push('/projects') }} />
-        <RailBtn compact={compact} onDark={joinsSidebar} icon={CalendarDays} label="Calendar" isActive={pathname === '/calendar'} onClick={() => { onCloseSidebar(); closeMobileMenu(); router.push('/calendar') }} />
-        <RailBtn compact={compact} onDark={joinsSidebar} icon={Lightbulb} label="Ideas" isActive={pathname === '/ideas'} onClick={() => { onCloseSidebar(); closeMobileMenu(); router.push('/ideas') }} />
-        <RailBtn compact={compact} onDark={joinsSidebar} icon={Settings} label="Settings" onClick={() => setPreferencesOpen(true)} />
+        <RailBtn icon={Home} label="Home" isActive={isHome} onClick={() => { onCloseSidebar(); closeMobileMenu(); router.push('/dashboard') }} />
+        <RailBtn icon={MessagesSquare} label="Messages" unreadCount={unreadMessages} isActive={isMessages} onClick={() => { onOpenSidebar(); router.push('/messages') }} />
+        <RailBtn icon={UsersRound} label="Team" isActive={pathname === '/people'} onClick={() => { onCloseSidebar(); closeMobileMenu(); router.push('/people') }} />
+        <RailBtn icon={Files} label="Files" isActive={pathname === '/files'} onClick={() => { onCloseSidebar(); closeMobileMenu(); router.push('/files') }} />
+        <RailBtn icon={Kanban} label="Projects" isActive={pathname === '/projects'} onClick={() => { onCloseSidebar(); closeMobileMenu(); router.push('/projects') }} />
+        <RailBtn icon={CalendarDays} label="Calendar" isActive={pathname === '/calendar'} onClick={() => { onCloseSidebar(); closeMobileMenu(); router.push('/calendar') }} />
+        <RailBtn icon={Lightbulb} label="Ideas" isActive={pathname === '/ideas'} onClick={() => { onCloseSidebar(); closeMobileMenu(); router.push('/ideas') }} />
+        <RailBtn icon={Settings} label="Settings" onClick={() => setPreferencesOpen(true)} />
       </div>
 
       {/* Avatar upload input (hidden) */}
@@ -154,7 +151,9 @@ export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false, joins
           <Popover.Trigger asChild>
             <button
               type="button"
-              className={cn('hover:opacity-90 transition-all focus-visible:outline-none flex items-center gap-2.5 text-left', !compact && 'mx-3 rounded-xl px-2 py-1.5 hover:bg-white/10')}
+              aria-label={`Open profile menu for ${profile.display_name}`}
+              title={profile.display_name}
+              className="mt-2 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-white/10 focus-visible:outline-offset-2"
             >
               <span className="relative block flex-shrink-0" style={{ width: 36, height: 36 }}>
               {uploading ? (
@@ -173,12 +172,6 @@ export function IconRail({ onOpenSidebar, onCloseSidebar, compact = false, joins
                 }}
               />
               </span>
-              {!compact && (
-                <span className="min-w-0">
-                  <span className="block truncate text-[13px] font-semibold text-white">{profile.display_name}</span>
-                  <span className="block truncate text-[11px] text-blue-100/60">{profile.status === 'away' ? 'Away' : 'Active'}</span>
-                </span>
-              )}
             </button>
           </Popover.Trigger>
           <Popover.Portal>
@@ -305,52 +298,15 @@ function MenuItem({ onClick, label, rightLabel, icon }: { onClick: () => void; l
 }
 
 type RailBtnProps = {
-  icon: React.ComponentType<{ size?: number; className?: string }>
+  icon: React.ComponentType<{ size?: number; className?: string; strokeWidth?: number }>
   label: string
   isActive?: boolean
   onClick?: () => void
-  compact?: boolean
-  onDark?: boolean
   unreadCount?: number
 }
 
-function RailBtn({ icon: Icon, label, isActive, onClick, compact, onDark, unreadCount = 0 }: RailBtnProps) {
+function RailBtn({ icon: Icon, label, isActive, onClick, unreadCount = 0 }: RailBtnProps) {
   const unreadLabel = unreadCount > 0 ? `${label}, ${unreadCount} unread ${unreadCount === 1 ? 'message' : 'messages'}` : label
-  const badge = unreadCount > 0 ? <span aria-hidden="true" className={cn('flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold leading-none text-white', compact ? 'absolute -right-1 -top-1' : 'ml-auto')}>{unreadCount > 99 ? '99+' : unreadCount}</span> : null
-  if (compact) {
-    return (
-      <button
-        type="button"
-        onClick={onClick}
-        aria-label={unreadLabel}
-        title={unreadLabel}
-        style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '4px 0', gap: 2, cursor: 'pointer', background: 'none', border: 'none' }}
-        className="group"
-      >
-        <span
-          style={{
-            width: 36, height: 36, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: isActive ? 'linear-gradient(135deg, #289ED8, #27AAE1)' : 'transparent',
-            boxShadow: isActive ? '0 6px 16px rgba(40,158,216,0.35)' : 'none',
-            transition: 'all 0.15s ease',
-          }}
-          className={cn('relative', !isActive && 'group-hover:bg-white/15')}
-        >
-          <Icon size={18} className={cn('transition-all group-hover:scale-110', isActive ? 'text-white' : 'text-blue-100/65 group-hover:text-white')} />
-          {badge}
-        </span>
-        <span
-          style={{ fontSize: 10, lineHeight: '12px', fontWeight: 600, whiteSpace: 'nowrap' }}
-          className={cn('transition-colors', isActive ? 'text-white font-bold' : 'text-blue-100/60 group-hover:text-white')}
-        >
-          {label}
-        </span>
-      </button>
-    )
-  }
-
-  // Wide rail: the active item is a tab in the page colour that runs into the content area,
-  // with inverted corners above and below so both read as one shape.
   return (
     <button
       type="button"
@@ -358,22 +314,17 @@ function RailBtn({ icon: Icon, label, isActive, onClick, compact, onDark, unread
       aria-current={isActive ? 'page' : undefined}
       aria-label={unreadLabel}
       title={unreadLabel}
-      className={cn(
-        'group relative ml-3 flex h-11 flex-shrink-0 items-center gap-3 pl-4 pr-3 text-left text-[13.5px] transition-colors',
-        isActive
-          ? cn('rounded-l-2xl bg-[var(--rail-tab)] font-semibold', onDark ? 'text-white' : 'text-[var(--primary)]')
-          : 'mr-3 rounded-xl font-medium text-blue-100/65 hover:bg-white/10 hover:text-white'
-      )}
+      className="group flex min-h-[66px] w-full shrink-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-white focus-visible:outline-offset-[-3px]"
     >
-      {isActive && (
-        <>
-          <span aria-hidden className="pointer-events-none absolute -top-4 right-0 h-4 w-4" style={{ background: 'radial-gradient(circle at 0 0, transparent calc(1rem - 0.5px), var(--rail-tab) 1rem)' }} />
-          <span aria-hidden className="pointer-events-none absolute -bottom-4 right-0 h-4 w-4" style={{ background: 'radial-gradient(circle at 0 100%, transparent calc(1rem - 0.5px), var(--rail-tab) 1rem)' }} />
-        </>
-      )}
-      <Icon size={18} className={cn('flex-shrink-0 transition-transform', !isActive && 'group-hover:scale-110')} />
-      <span className="truncate">{label}</span>
-      {badge}
+      <span className={cn('relative flex h-10 w-11 items-center justify-center rounded-xl transition-colors', isActive ? 'bg-white/20' : 'group-hover:bg-white/10')}>
+        {isActive && label === 'Home' ? (
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" className="text-white">
+            <path fill="currentColor" fillRule="evenodd" d="M11.1 3.55a1.5 1.5 0 0 1 1.8 0l7 5.25a1.1 1.1 0 0 1-.66 1.98H18.5v7.47A1.75 1.75 0 0 1 16.75 20H7.25a1.75 1.75 0 0 1-1.75-1.75v-7.47h-.74A1.1 1.1 0 0 1 4.1 8.8l7-5.25ZM10 12v4h4v-4h-4Z" clipRule="evenodd" />
+          </svg>
+        ) : <Icon size={24} strokeWidth={1.8} className={cn('transition-colors', isActive ? 'text-white' : 'text-white/85 group-hover:text-white')} />}
+        {unreadCount > 0 && <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold leading-none text-white ring-2 ring-[#202024]">{unreadCount > 99 ? '99+' : unreadCount}</span>}
+      </span>
+      <span className={cn('max-w-full truncate text-[11px] leading-4', isActive ? 'font-bold text-white' : 'font-semibold text-white/85 group-hover:text-white')}>{label}</span>
     </button>
   )
 }

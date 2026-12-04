@@ -125,7 +125,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <IconRail
               onOpenSidebar={() => setSidebarOpen(true)}
               onCloseSidebar={() => setSidebarOpen(false)}
-              joinsSidebar={sidebarOpen}
             />
 
             <AnimatePresence initial={false}>
