@@ -15,6 +15,8 @@ const securityHeaders = [
       `connect-src 'self' https://*.supabase.co wss://*.supabase.co`,
       // Images from Supabase storage + data URIs for avatars
       `img-src 'self' data: blob: https://*.supabase.co`,
+      // Local voice-note previews and audio/video attachments in chat.
+      `media-src 'self' blob: https://*.supabase.co`,
       // Inline styles needed by Tailwind + framer-motion
       "style-src 'self' 'unsafe-inline'",
       // Scripts — Next.js needs unsafe-eval in dev; in prod only 'self'
