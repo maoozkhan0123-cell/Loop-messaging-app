@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { PreferencesProvider } from '@/contexts/PreferencesProvider'
 import { createClient } from '@/lib/supabase/client'
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js'
+import { DesktopUpdateNotice } from '@/components/DesktopUpdateNotice'
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -40,6 +41,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <PreferencesProvider>
       <QueryClientProvider client={queryClient}>
         {children}
+        <DesktopUpdateNotice />
         <ReactQueryDevtools initialIsOpen={false} />
       </QueryClientProvider>
     </PreferencesProvider>

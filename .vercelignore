@@ -1,5 +1,6 @@
 desktop-dist/
 desktop-dist-*/
+desktop/
 desktop/assets/
 desktop/README.md
 desktop/package.json

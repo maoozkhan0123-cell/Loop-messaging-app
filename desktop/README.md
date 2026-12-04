@@ -18,7 +18,9 @@ The app requires an internet connection because authentication, messages, files,
 
 Use Loop > Refresh app (Ctrl+R) to reload the current page, or Loop > Refresh with latest version (Ctrl+Shift+R) to bypass the HTTP cache. Launching a second shortcut only focuses the already running window. Startup revalidates the entry document; login cookies and saved drafts are preserved.
 
-The native shell does not install new desktop releases automatically. Install a newer Loop installer to receive changes to the desktop menus, shortcuts, or icon. Web features are served by the production website and appear after refreshing the app.
+Versions before 1.1.0 need a one-time installation of the latest desktop release. Version 1.1.0 and later check GitHub Releases on startup and every four hours, download newer stable releases, and install them when Loop exits. Loop > Check for updates checks manually and offers a restart once the download is ready. It never forces a restart while someone is working. Web features are served by the production website and appear after refreshing the app.
+
+Share https://github.com/maoozkhan0123-cell/Loop-messaging-app/releases/latest/download/Loop-Setup.exe with all Windows users. Each release must contain Loop-Setup.exe, its blockmap, and latest.yml generated together by electron-builder. Publish all three assets before making a release public. To build future releases, run `npm ci --prefix desktop` before `npm run desktop:build`; increment desktop/package.json and its lockfile version for each release.
 
 ## Voice notes
 

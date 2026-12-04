@@ -1,4 +1,6 @@
-const { app, BrowserWindow, Menu, shell, session } = require('electron')
+const { app, BrowserWindow, Menu, shell, session, ipcMain, dialog, Notification } = require('electron')
+const { autoUpdater } = require('electron-updater')
+const { createDesktopUpdater } = require('./updater.cjs')
 const path = require('path')
 const fs = require('fs')
 
@@ -80,6 +82,8 @@ if (!gotLock) {
 
   app.whenReady().then(() => {
     app.setAppUserModelId('com.bytechsol.bysync')
+    ipcMain.handle('loop:app-version', () => app.getVersion())
+    const updates = createDesktopUpdater({ app, autoUpdater, dialog, Notification, getWindow: () => mainWindow })
 
     session.defaultSession.setPermissionRequestHandler((webContents, permission, callback, details) => {
       const trusted = isTrustedUrl(webContents.getURL()) && isTrustedUrl(details.requestingUrl)
@@ -102,6 +106,7 @@ if (!gotLock) {
         submenu: [
           { label: 'Refresh app', role: 'reload', accelerator: 'CmdOrCtrl+R' },
           { label: 'Refresh with latest version', role: 'forceReload', accelerator: 'CmdOrCtrl+Shift+R' },
+          { label: 'Check for updates', click: () => { void updates.check(true) } },
           { type: 'separator' },
           { role: 'quit' },
         ],
