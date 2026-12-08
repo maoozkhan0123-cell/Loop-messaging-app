@@ -37,18 +37,14 @@ export function useSearch(query: string) {
       if (error) throw new Error(error.message)
       const raw = (data ?? []) as Message[]
       const channelIds = [...new Set(raw.map((m) => m.channel_id))]
-      const { data: channelData } = channelIds.length
-        ? await supabase.from('channels').select('id, name, type').in('id', channelIds)
-        : { data: [] }
+      const uids = [...new Set(raw.map((m) => m.user_id).filter(Boolean))] as string[]
+      const [{ data: channelData }, { data: profiles }] = await Promise.all([
+        channelIds.length ? supabase.from('channels').select('id, name, type').in('id', channelIds) : Promise.resolve({ data: [] }),
+        uids.length ? supabase.from('profiles').select('*').in('id', uids) : Promise.resolve({ data: [] }),
+      ])
       const channels = (channelData ?? []) as Array<{ id: string; name: string | null; type: string }>
       const channelMap = new Map(channels.map((c) => [c.id, c]))
       const msgs = raw.map((m) => ({ ...m, channels: channelMap.get(m.channel_id) }))
-
-      // Fetch profiles separately to avoid FK ambiguity
-      const uids = [...new Set(msgs.map((m) => m.user_id).filter(Boolean))] as string[]
-      const { data: profiles } = uids.length
-        ? await supabase.from('profiles').select('*').in('id', uids)
-        : { data: [] }
 
       const pm = new Map((profiles ?? []).map((p: any) => [p.id as string, p]))
 

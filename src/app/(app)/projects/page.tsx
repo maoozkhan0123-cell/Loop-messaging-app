@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import {
   Kanban,
@@ -114,13 +114,23 @@ function ProjectsPageContent() {
   }, [activeBoardId, columns, newTaskRequested, queryString, router])
 
   // Filter tasks by search & priority
-  const filteredTasks = tasks.filter((t) => {
-    const matchesSearch =
-      t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (t.description && t.description.toLowerCase().includes(searchQuery.toLowerCase()))
-    const matchesPriority = priorityFilter === 'all' || t.priority === priorityFilter
-    return matchesSearch && matchesPriority
-  })
+  const filteredTasks = useMemo(() => {
+    const needle = searchQuery.toLowerCase()
+    return tasks.filter((t) => {
+      const matchesSearch = t.title.toLowerCase().includes(needle) || t.description?.toLowerCase().includes(needle)
+      return matchesSearch && (priorityFilter === 'all' || t.priority === priorityFilter)
+    })
+  }, [tasks, searchQuery, priorityFilter])
+  const columnNames = useMemo(() => new Map(columns.map((column) => [column.id, column.name])), [columns])
+  const tasksByColumn = useMemo(() => {
+    const grouped = new Map<string, ProjectTask[]>()
+    for (const task of filteredTasks) {
+      const group = grouped.get(task.column_id)
+      if (group) group.push(task)
+      else grouped.set(task.column_id, [task])
+    }
+    return grouped
+  }, [filteredTasks])
 
   const handleBoardChange = (boardId: string) => {
     setSelectedTask(null)
@@ -329,16 +339,16 @@ function ProjectsPageContent() {
         ) : workView === 'list' ? (
           <div className="h-full overflow-y-auto rounded-xl border border-[var(--ui-border)] bg-[var(--surface)]">
             <div className="grid min-w-[720px] grid-cols-[minmax(260px,1fr)_150px_110px_150px_90px] border-b border-[var(--ui-border)] bg-[var(--surface-raised)] px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]"><span>Task</span><span>Status</span><span>Priority</span><span>Assignee</span><span>Due</span></div>
-            {filteredTasks.map((task) => <button key={task.id} type="button" onClick={() => openTask(task)} className="grid w-full min-w-[720px] grid-cols-[minmax(260px,1fr)_150px_110px_150px_90px] items-center border-b border-[var(--ui-border)] px-4 py-3 text-left last:border-b-0 hover:bg-[var(--surface-muted)]"><span className="min-w-0"><strong className="block truncate text-xs">{task.title}</strong><span className="block truncate text-[10px] text-[var(--muted-foreground)]">{task.description || 'No description'}</span><TaskCardSummary task={task} className="mt-1" /></span><span className="text-xs text-[var(--muted-foreground)]">{columns.find((column) => column.id === task.column_id)?.name || 'Unknown'}</span><span><span className="rounded-full px-2 py-1 text-[10px] font-bold" style={{ background: PRIORITY_CONFIG[task.priority].bg, color: PRIORITY_CONFIG[task.priority].text }}>{PRIORITY_CONFIG[task.priority].label}</span></span><span className="flex items-center gap-2 text-xs"><TaskAssignees task={task} profiles={teamProfiles} showNames /></span><span className="text-xs text-[var(--muted-foreground)]">{task.due_date ? parseCalendarDate(task.due_date)?.toLocaleDateString(undefined,{month:'short',day:'numeric'}) : '—'}</span></button>)}
+            {filteredTasks.map((task) => <button key={task.id} type="button" onClick={() => openTask(task)} className="grid w-full min-w-[720px] grid-cols-[minmax(260px,1fr)_150px_110px_150px_90px] items-center border-b border-[var(--ui-border)] px-4 py-3 text-left last:border-b-0 hover:bg-[var(--surface-muted)]"><span className="min-w-0"><strong className="block truncate text-xs">{task.title}</strong><span className="block truncate text-[10px] text-[var(--muted-foreground)]">{task.description || 'No description'}</span><TaskCardSummary task={task} className="mt-1" /></span><span className="text-xs text-[var(--muted-foreground)]">{columnNames.get(task.column_id) || 'Unknown'}</span><span><span className="rounded-full px-2 py-1 text-[10px] font-bold" style={{ background: PRIORITY_CONFIG[task.priority].bg, color: PRIORITY_CONFIG[task.priority].text }}>{PRIORITY_CONFIG[task.priority].label}</span></span><span className="flex items-center gap-2 text-xs"><TaskAssignees task={task} profiles={teamProfiles} showNames /></span><span className="text-xs text-[var(--muted-foreground)]">{task.due_date ? parseCalendarDate(task.due_date)?.toLocaleDateString(undefined,{month:'short',day:'numeric'}) : '—'}</span></button>)}
             {!filteredTasks.length && <div className="grid min-h-48 place-items-center text-sm text-[var(--muted-foreground)]">No tasks match your filters.</div>}
           </div>
         ) : workView === 'gantt' ? (
-          <GanttChart items={filteredTasks.map((task) => ({ id: task.id, title: task.title, subtitle: columns.find((column) => column.id === task.column_id)?.name, start: task.start_date || task.created_at, end: task.due_date || task.start_date || task.created_at, color: PRIORITY_CONFIG[task.priority].text, onClick: () => openTask(task) }))} emptyText="Add tasks to see the project timeline." />
+          <GanttChart items={filteredTasks.map((task) => ({ id: task.id, title: task.title, subtitle: columnNames.get(task.column_id), start: task.start_date || task.created_at, end: task.due_date || task.start_date || task.created_at, color: PRIORITY_CONFIG[task.priority].text, onClick: () => openTask(task) }))} emptyText="Add tasks to see the project timeline." />
         ) : (
           /* Kanban Board Columns */
           <div className="h-full flex items-start gap-4 sm:gap-5 pb-4">
             {columns.map((col) => {
-              const colTasks = filteredTasks.filter((t) => t.column_id === col.id)
+              const colTasks = tasksByColumn.get(col.id) ?? []
 
               return (
                 <div

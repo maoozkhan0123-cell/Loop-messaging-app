@@ -10,10 +10,11 @@ export async function POST(request: Request) {
   let accountExists = false
   try {
     const body = await request.json()
-    const email = String(body.email ?? '').trim().toLowerCase()
-    const code = String(body.code ?? '').trim()
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return NextResponse.json({ error: 'Enter valid signup details.' }, { status: 400 })
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
+    const code = typeof body.code === 'string' || typeof body.code === 'number' ? String(body.code).trim() : ''
     const password = typeof body.password === 'string' ? body.password : ''
-    if (!email || !/^\d{6}$/.test(code)) return NextResponse.json({ error: 'Enter your email and six-digit verification code.' }, { status: 400 })
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || !/^\d{6}$/.test(code)) return NextResponse.json({ error: 'Enter your email and six-digit verification code.' }, { status: 400 })
     if (!isCompanyEmail(email)) return NextResponse.json({ error: COMPANY_EMAIL_ERROR }, { status: 403 })
     if (password.length < 8) return NextResponse.json({ error: 'Password must be at least 8 characters long.' }, { status: 400 })
     admin = createAdminClient()

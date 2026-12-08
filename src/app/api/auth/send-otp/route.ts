@@ -9,9 +9,10 @@ export async function POST(request: Request) {
   let admin: ReturnType<typeof createAdminClient> | undefined
   try {
     const body = await request.json()
-    const email = String(body.email ?? '').trim().toLowerCase()
-    const displayName = String(body.displayName ?? '').trim()
-    if (!email || displayName.length < 2 || displayName.length > 160) return NextResponse.json({ error: 'Enter your name and work email.' }, { status: 400 })
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return NextResponse.json({ error: 'Enter valid signup details.' }, { status: 400 })
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
+    const displayName = typeof body.displayName === 'string' ? body.displayName.trim() : ''
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || displayName.length < 2 || displayName.length > 160) return NextResponse.json({ error: 'Enter your name and work email.' }, { status: 400 })
     if (!isCompanyEmail(email)) return NextResponse.json({ error: COMPANY_EMAIL_ERROR }, { status: 403 })
     admin = createAdminClient()
     challenge = await beginSignupVerification(admin, email, displayName)

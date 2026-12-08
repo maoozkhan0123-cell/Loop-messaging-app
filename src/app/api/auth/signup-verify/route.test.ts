@@ -24,6 +24,17 @@ beforeEach(() => {
 })
 
 describe('signup verification account route', () => {
+  it.each([null, [], { email: {}, code: '123456', password }])('rejects malformed details before claiming a challenge: %j', async (body) => {
+    expect((await POST(request(body))).status).toBe(400)
+    expect(mocks.claim).not.toHaveBeenCalled()
+    expect(mocks.createUser).not.toHaveBeenCalled()
+  })
+
+  it('preserves the company-email restriction', async () => {
+    expect((await POST(request({ email: 'new@example.com', code: '123456', password }))).status).toBe(403)
+    expect(mocks.claim).not.toHaveBeenCalled()
+  })
+
   it('requires a password before claiming a verified challenge', async () => {
     const response = await POST(request({ email: 'new@bytechsol.com', code: '123456' }))
     expect(response.status).toBe(400)

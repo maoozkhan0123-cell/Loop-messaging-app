@@ -116,24 +116,14 @@ export function useProjects(selectedBoardId?: string) {
       // Fetch profiles for assignees
       const assigneeIds = Array.from(new Set(typedTasks.flatMap(task => [task.assignee_id, ...(assigneesByTask[task.id] ?? [])]).filter((id): id is string => Boolean(id))))
 
-      let profilesMap: Record<string, Profile> = {}
-      if (assigneeIds.length > 0) {
-        const { data: profilesData } = await supabase
-          .from('profiles')
-          .select('*')
-          .in('id', assigneeIds)
-        if (profilesData) {
-          const typedProfiles = profilesData as Profile[]
-          profilesMap = Object.fromEntries(typedProfiles.map((p: Profile) => [p.id, p]))
-        }
-      }
-
-      // Fetch comments count for each task
       const taskIds = typedTasks.map((t: ProjectTask) => t.id)
-      const { data: commentsData } = await supabase
-        .from('project_task_comments')
-        .select('task_id')
-        .in('task_id', taskIds)
+      const [{ data: profilesData }, { data: commentsData }] = await Promise.all([
+        assigneeIds.length ? supabase.from('profiles').select('*').in('id', assigneeIds) : Promise.resolve({ data: [] }),
+        supabase.from('project_task_comments').select('task_id').in('task_id', taskIds),
+      ])
+      const profilesMap: Record<string, Profile> = Object.fromEntries(
+        ((profilesData ?? []) as Profile[]).map((p) => [p.id, p])
+      )
 
       const commentsCountMap: Record<string, number> = {}
       if (commentsData) {

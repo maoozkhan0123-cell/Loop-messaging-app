@@ -4,7 +4,8 @@ const { createDesktopUpdater } = require('./updater.cjs')
 const path = require('path')
 const fs = require('fs')
 
-const APP_URL = process.env.LOOP_APP_URL || process.env.BYSYNC_APP_URL || 'https://loop-messaging-app-silk.vercel.app'
+const { resolveAppUrl } = require('./app-url.cjs')
+const APP_URL = resolveAppUrl()
 const APP_ORIGIN = new URL(APP_URL).origin
 
 // Reuse an existing profile so renaming the app does not discard login cookies.

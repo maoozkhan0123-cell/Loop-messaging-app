@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useCallback, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useCallback, useState, useMemo, type ReactNode } from 'react'
 import { Message } from './Message'
 import { MessageSkeleton } from '@/components/ui/Skeleton'
 import { formatDateDivider, sameDay } from '@/lib/utils'
@@ -31,10 +31,11 @@ export function MessageList({ channelId, currentUserId, onThreadOpen, onCreateTa
   const focusedMessageRef = useRef<string | null>(null)
   const [showJump, setShowJump] = useState(false)
 
-  const allMessages = linkedContext ?? data?.pages.slice().reverse().flatMap((page) => page) ?? []
-  const messages = searchQuery?.trim()
-    ? allMessages.filter((m) => m.body?.toLowerCase().includes(searchQuery.trim().toLowerCase()))
-    : allMessages
+  const allMessages = useMemo(() => linkedContext ?? data?.pages.slice().reverse().flatMap((page) => page) ?? [], [linkedContext, data?.pages])
+  const messages = useMemo(() => {
+    const needle = searchQuery?.trim().toLowerCase()
+    return needle ? allMessages.filter((m) => m.body?.toLowerCase().includes(needle)) : allMessages
+  }, [allMessages, searchQuery])
 
   // Auto-scroll to bottom on new messages
   useEffect(() => {

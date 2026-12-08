@@ -233,7 +233,7 @@ describe('message composer keyboard and attachment sending', () => {
     fireEvent.keyDown(input, { key: 'Enter' })
     await waitFor(() => expect(mocks.insert).toHaveBeenCalledTimes(1))
     expect(mocks.upload).toHaveBeenCalledTimes(1)
-    await waitFor(() => expect(input).toHaveTextContent(''))
+    await waitFor(() => expect(input.textContent).toBe(''))
   })
 
   it('retains a failed upload and retries it without creating an empty message', async () => {
@@ -356,5 +356,19 @@ describe('message composer keyboard and attachment sending', () => {
     client.setQueryData(['messages', 'channel-1', null], realtimeData)
     await act(async () => send.resolve({ data: 'message-1', error: null }))
     expect(client.getQueryData(['messages', 'channel-1', null])).toEqual(realtimeData)
+  })
+
+  it('keeps a newly sent message on the newest page after older history was loaded', async () => {
+    const { input, client } = setup()
+    client.setQueryData(['messages', 'channel-1', null], {
+      pages: [[{ id: 'recent' }], [{ id: 'older' }]], pageParams: [null, 'cursor'],
+    })
+    changeText(input, 'Latest message')
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await waitFor(() => expect(input).toHaveTextContent(''))
+    expect(client.getQueryData(['messages', 'channel-1', null])).toMatchObject({
+      pages: [[{ id: 'recent' }, { id: 'message-1', body: 'Latest message' }], [{ id: 'older' }]],
+      pageParams: [null, 'cursor'],
+    })
   })
 })

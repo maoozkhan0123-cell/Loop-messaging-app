@@ -66,7 +66,7 @@ describe('message realtime delivery', () => {
     profileCache.set('teammate', { id: 'teammate', display_name: 'Teammate' } as Profile)
     renderHook(() => useGlobalNotifications('me', ['channel-a', 'channel-b']), { wrapper })
     await act(async () => { await mocks.insert!({ new: { ...root, id: 'incoming', channel_id: 'channel-b', user_id: 'teammate' } }) })
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['channels'] })
+    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['channels'] }, { cancelRefetch: false }))
     expect(mocks.rpc).not.toHaveBeenCalled()
   })
 
@@ -77,7 +77,7 @@ describe('message realtime delivery', () => {
     profileCache.set('teammate', { id: 'teammate', display_name: 'Teammate' } as Profile)
     renderHook(() => useGlobalNotifications('me', ['channel-a']), { wrapper })
     await act(async () => { await mocks.insert!({ new: { ...root, id: 'incoming', user_id: 'teammate' } }) })
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['channels'] })
+    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['channels'] }, { cancelRefetch: false }))
     expect(mocks.rpc).not.toHaveBeenCalled()
   })
 
@@ -90,7 +90,7 @@ describe('message realtime delivery', () => {
     client.setQueryData<ChannelWithMember[]>(['channels'], [{ id: 'channel-a', unread_count: 2 }] as ChannelWithMember[])
     renderHook(() => useGlobalNotifications('me', ['channel-a']), { wrapper })
     await act(async () => { await mocks.insert!({ new: { ...root, id: 'incoming', user_id: 'teammate' } }) })
-    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['channels'] }))
+    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['channels'] }, { cancelRefetch: false }))
     expect(client.getQueryData<ChannelWithMember[]>(['channels'])?.[0].unread_count).toBe(2)
   })
 
@@ -119,7 +119,7 @@ describe('message realtime delivery', () => {
     const { unmount } = renderHook(() => useMessages('channel-a', undefined, 'me'), { wrapper })
     act(() => { mocks.status!('SUBSCRIBED'); mocks.status!('SUBSCRIBED') })
     expect(invalidate).toHaveBeenCalledTimes(2)
-    expect(invalidate).toHaveBeenLastCalledWith({ queryKey: ['messages', 'channel-a', null], exact: true })
+    expect(invalidate).toHaveBeenLastCalledWith({ queryKey: ['messages', 'channel-a', null], exact: true }, { cancelRefetch: false })
     unmount()
     expect(mocks.removeChannel).toHaveBeenCalledOnce()
     expect(mocks.from).not.toHaveBeenCalled()

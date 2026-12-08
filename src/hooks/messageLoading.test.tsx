@@ -51,12 +51,12 @@ describe('conversation loading performance', () => {
     client.clear()
   })
 
-  it('reuses profiles already loaded in the workspace', async () => {
+  it('refreshes cached profiles when fetching history so renamed teammates are current', async () => {
     profileCache.set('user-1', { id: 'user-1', display_name: 'Cached Sara' } as Parameters<typeof profileCache.set>[1])
     const client = new QueryClient()
     const data = await client.fetchInfiniteQuery(messageQueryOptions('channel-1'))
-    expect(mocks.profiles).not.toHaveBeenCalled()
-    expect(data.pages[0][0].profiles?.display_name).toBe('Cached Sara')
+    expect(mocks.profiles).toHaveBeenCalledOnce()
+    expect(data.pages[0][0].profiles?.display_name).toBe('Sara')
     client.clear()
   })
 

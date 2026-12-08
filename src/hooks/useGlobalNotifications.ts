@@ -8,6 +8,7 @@ import { getNotificationPref } from '@/lib/notifications'
 import { appendMessage, bumpThreadReplyCount, patchCache, profileCache, fetchProfile } from '@/hooks/useMessages'
 import type { Message } from '@/types/database'
 import { useMarkRead } from '@/hooks/useChannels'
+import { refreshAfterCurrentFetch } from '@/lib/queryRefresh'
 
 /**
  * Single global realtime subscription owned by AppShell.
@@ -43,6 +44,27 @@ export function useGlobalNotifications(
 
     const filter = `channel_id=in.(${channelIds.join(',')})`
     const qc = queryClient
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined
+    let refreshing = false
+    let dirty = false
+    let disposed = false
+    const refreshChannels = () => {
+      dirty = true
+      if (refreshing || refreshTimer !== undefined) return
+      // A fixed window batches bursts without indefinitely delaying busy chats.
+      refreshTimer = setTimeout(() => {
+        refreshTimer = undefined
+        dirty = false
+        refreshing = true
+        const settled = () => {
+          refreshing = false
+          if (dirty && !disposed) refreshChannels()
+        }
+        // Finish the current read instead of cancelling it for every new burst.
+        // Events arriving during that read schedule one trailing reconciliation.
+        void refreshAfterCurrentFetch(qc, { queryKey: ['channels'] }).then(settled, settled)
+      }, 100)
+    }
 
     const sub = supabase
       .channel(`global-notif:${currentUserId}`)
@@ -81,7 +103,7 @@ export function useGlobalNotifications(
                     page.map((m) => m.id === row.id ? { ...m, profiles: profile } : m)
                   )
                 )
-              })
+              }).catch(() => { /* History refresh will retry profile hydration. */ })
             }
           }
 
@@ -89,9 +111,9 @@ export function useGlobalNotifications(
           if (!isOwnMessage) {
             const activeId = pathnameRef.current?.match(/\/(channel|dm)\/([^/]+)/)?.[2]
             if (row.channel_id === activeId && document.hasFocus() && document.visibilityState === 'visible') {
-              markRead(row.channel_id, { onError: () => { void qc.invalidateQueries({ queryKey: ['channels'] }) } })
+              markRead(row.channel_id, { onError: refreshChannels })
             } else {
-              void qc.invalidateQueries({ queryKey: ['channels'] })
+              refreshChannels()
             }
           }
 
@@ -120,6 +142,11 @@ export function useGlobalNotifications(
       )
       .subscribe()
 
-    return () => { supabase.removeChannel(sub) }
+    return () => {
+      disposed = true
+      if (refreshTimer !== undefined) clearTimeout(refreshTimer)
+      if (dirty) void refreshAfterCurrentFetch(qc, { queryKey: ['channels'] })
+      supabase.removeChannel(sub)
+    }
   }, [currentUserId, channelIdsKey, markRead]) // eslint-disable-line react-hooks/exhaustive-deps
 }

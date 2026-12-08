@@ -266,7 +266,7 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
       }))).filter(Boolean) : []
       if (uploadErrors.length) throw new Error(`Files could not be sent. Please retry:\n${uploadErrors.join('\n')}`)
 
-      // Step 1: Create message text — fast (~100ms)
+      // Step 1: Persist the message before acknowledging it in the UI.
       const { data: messageId, error: msgErr } = await supabase.rpc('send_message', {
         p_channel_id: channelId,
         p_body: savedBody || null,
@@ -276,7 +276,7 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
       if (!messageId) throw new Error('No message ID returned')
       if (editorRef.current && htmlToMarkdown(editorRef.current) === body) replaceBody('')
 
-      // Step 2: Optimistic insert — message text appears instantly for sender
+      // Step 2: Display the confirmed message without waiting for realtime.
       const optimisticMsg: Message = {
         id: messageId as string,
         channel_id: channelId,

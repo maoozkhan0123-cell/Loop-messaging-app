@@ -23,6 +23,17 @@ beforeEach(() => {
 })
 
 describe('signup verification delivery route', () => {
+  it.each([null, [], { email: {}, displayName: 'Teammate' }, { email: 'new@bytechsol.com', displayName: 42 }])('rejects malformed signup details before reserving or sending a challenge: %j', async (body) => {
+    expect((await POST(request(body))).status).toBe(400)
+    expect(mocks.begin).not.toHaveBeenCalled()
+    expect(mocks.send).not.toHaveBeenCalled()
+  })
+
+  it('preserves the company-email restriction', async () => {
+    expect((await POST(request({ email: 'new@example.com', displayName: 'Teammate' }))).status).toBe(403)
+    expect(mocks.begin).not.toHaveBeenCalled()
+  })
+
   it('sends a challenge with normalized identity and no password required or exposed', async () => {
     const response = await POST(request({ email: ' New@BYTECHSOL.com ', displayName: ' New Teammate ' }))
     expect(response.status).toBe(200)

@@ -18,6 +18,8 @@
     },
     "files": [
       "main.cjs",
+      "app-url.cjs",
+      "app-config.json",
       "preload.cjs",
       "updater.cjs",
       "assets/**/*",

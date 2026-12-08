@@ -2,11 +2,13 @@
 
 import { infiniteQueryOptions, useInfiniteQuery, useMutation, useQueryClient, InfiniteData } from '@tanstack/react-query'
 import { createClient } from '@/lib/supabase/client'
+import { refreshAfterCurrentFetch } from '@/lib/queryRefresh'
 import { useEffect } from 'react'
 import type { Message, Reaction, Attachment, Profile } from '@/types/database'
 
 
 const PAGE_SIZE = 50
+export type MessageCursor = { created_at: string; id: string }
 
 // ─── Cache helpers ────────────────────────────────────────────────────────────
 // All of these update the TanStack Query cache IN MEMORY — zero network round-trip.
@@ -23,7 +25,7 @@ export function patchCache(
   qc.setQueryData<MsgCache>(key, (old) => {
     if (!old) return old
     const newPages = fn(old.pages)
-    return { ...old, pages: newPages }
+    return newPages === old.pages ? old : { ...old, pages: newPages }
   })
 }
 
@@ -35,8 +37,7 @@ function patchChannelMessages(qc: ReturnType<typeof useQueryClient>, channelId: 
 export function appendMessage(qc: ReturnType<typeof useQueryClient>, channelId: string, parentId: string | null, msg: Message) {
   const key = ['messages', channelId, parentId]
   patchCache(qc, key, (pages) => {
-    const allIds = new Set(pages.flatMap((p) => p.map((m) => m.id)))
-    if (allIds.has(msg.id)) return pages // dedup
+    if (pages.some((page) => page.some((message) => message.id === msg.id))) return pages
     const next = [...pages]
     // Infinite queries store the latest page first; older pages follow it.
     next[0] = [...(next[0] ?? []), msg]
@@ -47,15 +48,44 @@ export function appendMessage(qc: ReturnType<typeof useQueryClient>, channelId: 
 // Update the root message summary when a thread reply arrives. A reply must never
 // be inserted into the root conversation feed as if it were a top-level message.
 const countedReplies = new WeakMap<ReturnType<typeof useQueryClient>, Set<string>>()
+const replyRefreshes = new WeakMap<ReturnType<typeof useQueryClient>, Map<string, { dirty: boolean }>>()
+
+// Reconcile summaries with an exact DB count: retries, history snapshots and
+// deleted replies must not permanently inflate a locally incremented counter.
+export function refreshThreadReplyCount(qc: ReturnType<typeof useQueryClient>, channelId: string, rootMessageId: string) {
+  let pending = replyRefreshes.get(qc)
+  if (!pending) { pending = new Map(); replyRefreshes.set(qc, pending) }
+  const key = `${channelId}:${rootMessageId}`
+  const existing = pending.get(key)
+  if (existing) { existing.dirty = true; return }
+  const state = { dirty: false }
+  pending.set(key, state)
+  const run = async () => {
+    state.dirty = false
+    try {
+      const history = qc.getQueryCache().find({ queryKey: ['messages', channelId, null], exact: true })
+      if (history?.state.fetchStatus === 'fetching') await history.promise?.catch(() => undefined)
+      const { count, error } = await createClient().from('messages')
+        .select('id', { count: 'exact', head: true })
+        .eq('channel_id', channelId).eq('parent_id', rootMessageId).is('deleted_at', null)
+      if (!error && typeof count === 'number') patchCache(qc, ['messages', channelId, null], (pages) =>
+        pages.map((page) => page.map((message) => message.id === rootMessageId
+          ? { ...message, reply_count: count } : message)))
+    } catch { /* Keep the cached summary; a later event or history read retries. */ }
+    if (state.dirty) setTimeout(() => { void run() }, 100)
+    else pending.delete(key)
+  }
+  setTimeout(() => { void run() }, 100)
+}
 
 export function bumpThreadReplyCount(qc: ReturnType<typeof useQueryClient>, channelId: string, rootMessageId: string, replyId?: string) {
-  // The sender's RPC response and realtime event can arrive in either order.
   if (replyId) {
-    const seen = countedReplies.get(qc) ?? new Set<string>()
-    if (seen.has(replyId)) return
-    seen.add(replyId)
+    let seen = countedReplies.get(qc)
+    if (!seen) { seen = new Set(); countedReplies.set(qc, seen) }
+    const key = `${channelId}:${replyId}`
+    if (seen.has(key)) return
+    seen.add(key)
     if (seen.size > 2000) seen.delete(seen.values().next().value!)
-    countedReplies.set(qc, seen)
   }
   patchCache(qc, ['messages', channelId, null], (pages) =>
     pages.map((page) => page.map((message) => message.id === rootMessageId
@@ -63,6 +93,7 @@ export function bumpThreadReplyCount(qc: ReturnType<typeof useQueryClient>, chan
       : message
     ))
   )
+  refreshThreadReplyCount(qc, channelId, rootMessageId)
 }
 
 // O(n) update — called on edit/delete
@@ -72,6 +103,19 @@ export function updateMessage(qc: ReturnType<typeof useQueryClient>, channelId: 
       page.map((m) => (m.id === updatedMsg.id ? { ...m, ...updatedMsg } : m))
     )
   )
+}
+
+function patchMessageInChannel(qc: ReturnType<typeof useQueryClient>, channelId: string, messageId: string, patch: Partial<Message>) {
+  const parents = new Set<string>()
+  for (const [key, cached] of qc.getQueriesData<MsgCache>({ queryKey: ['messages', channelId] })) {
+    if (!cached?.pages.some((page) => page.some((message) => message.id === messageId))) continue
+    patchCache(qc, key, (pages) => pages.map((page) => page.map((message) => {
+      if (message.id !== messageId) return message
+      if (message.parent_id) parents.add(message.parent_id)
+      return { ...message, ...patch }
+    })))
+  }
+  return parents
 }
 
 // O(n) reaction toggle — no DB call needed, realtime payload has the full row
@@ -132,23 +176,24 @@ export function messageQueryOptions(channelId: string, parentId?: string) {
   const supabase = createClient()
   return infiniteQueryOptions({
     queryKey: ['messages', channelId, parentId ?? null],
-    queryFn: async ({ pageParam }: { pageParam: string | null }) => {
+    queryFn: async ({ pageParam }: { pageParam: MessageCursor | null }) => {
       let q = supabase
         .from('messages')
         .select('*, reactions(*), attachments(*)')
         .eq('channel_id', channelId)
         .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
         .limit(PAGE_SIZE)
 
       if (parentId) q = q.eq('parent_id', parentId)
       else q = q.is('parent_id', null)
-      if (pageParam) q = q.lt('created_at', pageParam)
+      if (pageParam) q = q.or(`created_at.lt.${pageParam.created_at},and(created_at.eq.${pageParam.created_at},id.lt.${pageParam.id})`)
 
       const { data, error } = await q
       if (error) throw new Error(error.message)
       const rawMessages = (data ?? []) as Message[]
 
-      const userIds = [...new Set(rawMessages.map((m) => m.user_id).filter((id): id is string => Boolean(id) && !profileCache.has(id!)))]
+      const userIds = [...new Set(rawMessages.map((m) => m.user_id).filter((id): id is string => Boolean(id)))]
       const ids = rawMessages.map((m) => m.id)
       // Profile hydration and reply counts are independent; do not serialize them.
       const [profilesResult, repliesResult] = await Promise.all([
@@ -168,10 +213,11 @@ export function messageQueryOptions(channelId: string, parentId?: string) {
 
       return messages
     },
-    initialPageParam: null as string | null,
+    initialPageParam: null as MessageCursor | null,
     getNextPageParam: (firstPage) => {
       if (firstPage.length < PAGE_SIZE) return undefined
-      return firstPage[0]?.created_at ?? undefined
+      const oldest = firstPage[0]
+      return oldest ? { created_at: oldest.created_at, id: oldest.id } : undefined
     },
     staleTime: 30_000,
   })
@@ -202,7 +248,7 @@ export function useMessages(channelId: string, parentId?: string, currentUserId?
           const row = payload.new as Message | undefined
           if (!row) return
           updateMessage(qc, channelId, row)
-          if (row.parent_id && row.deleted_at) void qc.invalidateQueries({ queryKey: ['messages', channelId, null], exact: true })
+          if (row.parent_id && row.deleted_at) refreshThreadReplyCount(qc, channelId, row.parent_id)
         }
       )
       .on(
@@ -229,8 +275,8 @@ export function useMessages(channelId: string, parentId?: string, currentUserId?
         if (status === 'SUBSCRIBED') {
           // Cached conversations may have missed edits while closed. Refresh
           // them in the background, but do not restart an initial in-flight read.
-          if (hasSubscribed || (hadCachedMessages && !qc.isFetching({ queryKey: messageKey, exact: true }))) {
-            void qc.invalidateQueries({ queryKey: messageKey, exact: true })
+          if (hasSubscribed || hadCachedMessages) {
+            void refreshAfterCurrentFetch(qc, { queryKey: messageKey, exact: true })
           }
           hasSubscribed = true
         }
@@ -286,8 +332,8 @@ export function useDeleteMessage() {
     },
     onSuccess: (_, vars) => {
       // Optimistic: mark deleted in cache immediately
-      updateMessage(queryClient, vars.channelId, { id: vars.messageId, deleted_at: new Date().toISOString() })
-      void queryClient.invalidateQueries({ queryKey: ['messages', vars.channelId, null], exact: true })
+      const parents = patchMessageInChannel(queryClient, vars.channelId, vars.messageId, { deleted_at: new Date().toISOString() })
+      for (const parentId of parents) refreshThreadReplyCount(queryClient, vars.channelId, parentId)
     },
   })
 }
