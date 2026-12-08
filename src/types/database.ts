@@ -35,6 +35,7 @@ export type ChannelMember = {
 }
 
 export type Message = {
+  is_forwarded?: boolean
   id: string
   channel_id: string
   user_id: string | null

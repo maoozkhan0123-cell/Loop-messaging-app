@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, memo } from 'react'
 import { formatMessageTime, formatShortTime, groupReactions, isImageMime, formatFileSize, cn } from '@/lib/utils'
 import { Avatar } from '@/components/ui/Avatar'
-import { Pencil, Trash2, Paperclip, Download, Check, ChevronRight, Plus, Play, Pause, Mic, Bookmark, Copy, Link2, ListPlus, Maximize2 } from 'lucide-react'
+import { Pencil, Trash2, Paperclip, Download, Check, ChevronRight, Plus, Play, Pause, Mic, Bookmark, Copy, Link2, ListPlus, Maximize2, Forward } from 'lucide-react'
 import { messagePermalink } from '@/lib/messageTask'
 import { confirmDialog } from '@/components/ui/ConfirmDialog'
 import { formatMessage } from '@/lib/formatMessage'
@@ -18,6 +18,7 @@ import * as Tooltip from '@radix-ui/react-tooltip'
 import { usePreferences } from '@/hooks/usePreferences'
 import { useProfile } from '@/hooks/useProfile'
 import { ImagePreview } from './ImagePreview'
+import { ForwardMessageDialog } from './ForwardMessageDialog'
 
 // 5 quick reactions shown in the hover toolbar (WhatsApp / Slack style)
 const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢']
@@ -38,6 +39,7 @@ export const Message = memo(function Message({
   const [editBody, setEditBody] = useState(message.body ?? '')
   const [showFullPicker, setShowFullPicker] = useState(false)
   const [hovered, setHovered] = useState(false)
+  const [showForward, setShowForward] = useState(false)
   const [saved, setSaved] = useState(false)
   const pickerRef = useRef<HTMLDivElement>(null)
   const plusBtnRef = useRef<HTMLButtonElement>(null)
@@ -175,6 +177,7 @@ export const Message = memo(function Message({
             )}
 
             {/* Body */}
+            {message.is_forwarded && <p className="mb-1 flex items-center gap-1 text-xs italic text-[var(--muted-foreground)]"><Forward size={12}/>Forwarded</p>}
             {isEditing ? (
               <div>
                 <textarea
@@ -306,6 +309,9 @@ export const Message = memo(function Message({
             <ActionBtn label={saved ? 'Remove from saved' : 'Save message'} onClick={toggleSaved} active={saved}>
               <Bookmark size={13} fill={saved ? 'currentColor' : 'none'} />
             </ActionBtn>
+            <ActionBtn label="Forward message" onClick={() => setShowForward(true)}>
+              <Forward size={14} />
+            </ActionBtn>
             <ActionBtn label="Copy message text" onClick={copyText}>
               <Copy size={13} />
             </ActionBtn>
@@ -331,6 +337,8 @@ export const Message = memo(function Message({
         )}
 
         {/* Full emoji picker — fixed backdrop */}
+        <button type="button" onClick={() => setShowForward(true)} className="ml-12 flex min-h-9 w-fit items-center gap-1 px-2 text-xs text-[var(--muted-foreground)] md:hidden"><Forward size={13}/>Forward</button>
+        {showForward && <ForwardMessageDialog message={message} onClose={() => setShowForward(false)}/>}
         {showFullPicker && (
           <>
             <div className="fixed inset-0 z-[199]" onClick={() => setShowFullPicker(false)} />
