@@ -33,7 +33,10 @@ export function ForwardMessageDialog({ message, onClose }: { message: Message; o
       })
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || 'Unable to forward. Please retry.')
-      appendMessage(queryClient,selected,null,result.message as Message)
+      if (result.message) appendMessage(queryClient,selected,null,result.message as Message)
+      else if (result.success === true && result.messageId && result.channelId === selected) {
+        void queryClient.invalidateQueries({queryKey:['messages',selected]})
+      } else throw new Error('The server could not confirm forwarding. Please retry.')
       void queryClient.invalidateQueries({queryKey:['channels']})
       void queryClient.invalidateQueries({queryKey:['channel-files',selected]})
       void queryClient.invalidateQueries({queryKey:['my-files']})

@@ -9,6 +9,8 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status })
 
 export async function POST(request: Request) {
+  let committed: { messageId: string; channelId: string } | null = null
+  const saved = () => NextResponse.json({ success: true, ...committed, message: null })
   try {
     const origin = request.headers.get('origin')
     if (origin && origin !== new URL(request.url).origin) return fail('Invalid origin.',403)
@@ -30,6 +32,7 @@ export async function POST(request: Request) {
     if (previousError) return fail('Message forwarding is temporarily unavailable.',503)
     if (previous && (previous.source_message_id!==messageId || previous.target_channel_id!==channelId)) return fail('This request was already used. Close the dialog and try again.',409)
     let forwardedId: string | null = previous?.message_id ?? null
+    if (forwardedId) committed = { messageId: forwardedId, channelId }
     if (!forwardedId) {
       const { data: source, error: sourceError } = await client.from('messages').select('id,channel_id,body,attachments(*)').eq('id',messageId).is('deleted_at',null).maybeSingle()
       if (sourceError) return fail('Could not load the source message. Please retry.',503)
@@ -64,6 +67,7 @@ export async function POST(request: Request) {
         return fail(error?.code==='42501' ? 'The source or destination is no longer available.' : 'Could not confirm forwarding. Retry to check without sending a duplicate.', error?.code==='42501'?403:503)
       }
       forwardedId = result as string
+      committed = { messageId: forwardedId, channelId }
       // If another request won the race, remove only this unused attempt's copies.
       if (copies.length) {
         const { data: saved, error: savedError } = await admin.from('attachments').select('object_key').eq('message_id',forwardedId)
@@ -74,10 +78,19 @@ export async function POST(request: Request) {
         }
       }
     }
-    const { data: message, error: readError } = await client.from('messages').select('*,profiles(*),attachments(*),reactions(*)').eq('id',forwardedId).maybeSingle()
-    if (readError || !message) return fail('Forwarding was saved, but confirmation could not load. Retry to check without sending a duplicate.',503)
-    return NextResponse.json({ message })
+    // Profiles also relate to messages through reactions and saved_messages.
+    // A bare profiles(*) embed is ambiguous in the production schema (PGRST201).
+    const [messageResult, profileResult] = await Promise.all([
+      client.from('messages').select('*,attachments(*),reactions(*)').eq('id',forwardedId).maybeSingle(),
+      client.from('profiles').select('*').eq('id',user.id).maybeSingle(),
+    ])
+    if (messageResult.error || !messageResult.data) return saved()
+    const message = { ...messageResult.data, profiles: profileResult.error ? undefined : profileResult.data ?? undefined }
+    return NextResponse.json({ success: true, ...committed, message })
   } catch (error) {
+    // Enrichment and unused-file cleanup are best-effort AFTER the database has
+    // confirmed the commit. Do not invite another send for a successful forward.
+    if (committed) return saved()
     return fail(error instanceof SyntaxError ? 'Invalid request.' : 'Unable to forward the message. Please retry.',error instanceof SyntaxError?400:503)
   }
 }
