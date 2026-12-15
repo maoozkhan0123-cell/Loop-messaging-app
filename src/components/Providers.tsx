@@ -2,10 +2,8 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { PreferencesProvider } from '@/contexts/PreferencesProvider'
-import { createClient } from '@/lib/supabase/client'
-import type { AuthChangeEvent, Session } from '@supabase/supabase-js'
 import { DesktopUpdateNotice } from '@/components/DesktopUpdateNotice'
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -24,18 +22,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
         },
       })
   )
-
-  useEffect(() => {
-    let previousUserId: string | null | undefined
-    const { data } = createClient().auth.onAuthStateChange((event: AuthChangeEvent, session: Session | null) => {
-      const userId = session?.user.id ?? null
-      if (event === 'SIGNED_OUT' || (previousUserId !== undefined && previousUserId !== userId)) {
-        queryClient.clear()
-      }
-      previousUserId = userId
-    })
-    return () => data.subscription.unsubscribe()
-  }, [queryClient])
 
   return (
     <PreferencesProvider>

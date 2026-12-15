@@ -1,0 +1,112 @@
+@font-face {
+  font-family: Guminert;
+  src: url('/fonts/bytechsol/guminert-medium.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Guminert;
+  src: url('/fonts/bytechsol/guminert-bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: swap;
+}
+
+.canvas {
+  --primary: #2b3990;
+  --focus-ring: rgb(43 57 144 / 24%);
+  --foreground: #132540;
+  --muted-foreground: #4c627b;
+  --ui-border: #d7e4f2;
+  --surface-muted: #f3f7fc;
+  font-family: Guminert, system-ui, sans-serif;
+  background: radial-gradient(ellipse at 12% 6%, #e2efff, transparent 40%),
+    radial-gradient(ellipse at 95% 90%, #eaf7ff, transparent 40%), #f7faff;
+}
+
+.shell :global(.auth-primary-button) {
+  border-radius: 999px;
+  background: #2b3990 !important;
+}
+
+.shell :global(.auth-primary-button):hover:not(:disabled) {
+  background: #202b75 !important;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
+  box-shadow: 0 30px 90px -38px rgb(31 74 130 / 28%);
+}
+
+.brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(.9rem, 2vw, 1.3rem);
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(1.65rem, 4vw, 2.8rem);
+  background: linear-gradient(125deg, #f6f9fe 12%, #eaf2fc 69%, #dcecfb);
+}
+
+.waves {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.brandTitle {
+  color: #10234b;
+  font-size: clamp(1.55rem, 3.4vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -.035em;
+  line-height: 1.16;
+}
+
+.brandTitle span { color: #1254ce; }
+
+.brandTitle::after {
+  display: block;
+  width: 3.4rem;
+  height: 3px;
+  margin-top: .75rem;
+  border-radius: 999px;
+  background: #1254ce;
+  content: '';
+}
+
+.brandCaption {
+  max-width: 31ch;
+  margin-top: .7rem;
+  color: #34496a;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.laptop {
+  display: block;
+  align-self: center;
+  width: 100%;
+  max-width: 335px;
+  height: auto;
+}
+
+.formPanel {
+  align-self: center;
+  padding: clamp(1.5rem, 5vw, 3.4rem);
+}
+
+@media (max-width: 700px) {
+  .shell { grid-template-columns: minmax(0, 1fr); max-width: 33rem; }
+  .brand { gap: 0; padding: 1rem 1.5rem; }
+  .laptop, .brandCaption, .brandTitle::after { display: none; }
+  .brandTitle { font-size: 1.125rem; }
+}

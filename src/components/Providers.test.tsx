@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Providers } from './Providers'
+import { WorkspaceSessionCache } from './WorkspaceSessionCache'
 
 const mocks = vi.hoisted(() => ({ onAuthStateChange: vi.fn(), unsubscribe: vi.fn() }))
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({ auth: mocks }) }))
@@ -26,8 +27,23 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('workspace cache lifecycle', () => {
-  it('clears cached private data when the signed-in identity changes', () => {
+  it('keeps the Supabase listener out of the shared provider', () => {
     render(<Providers><Probe /></Providers>)
+    expect(mocks.onAuthStateChange).not.toHaveBeenCalled()
+  })
+
+  it('clears stale data when the workspace remounts with a different identity', () => {
+    const { rerender } = render(<Providers><WorkspaceSessionCache /><Probe /></Providers>)
+    notify('INITIAL_SESSION', { user: { id: 'alice' } })
+    client.setQueryData(['my-files'], ['alice-private-file'])
+    rerender(<Providers><Probe /></Providers>)
+    rerender(<Providers><WorkspaceSessionCache /><Probe /></Providers>)
+    notify('INITIAL_SESSION', { user: { id: 'bob' } })
+    expect(client.getQueryData(['my-files'])).toBeUndefined()
+  })
+
+  it('clears cached private data when the signed-in identity changes', () => {
+    render(<Providers><WorkspaceSessionCache /><Probe /></Providers>)
     notify('INITIAL_SESSION', { user: { id: 'alice' } })
     client.setQueryData(['my-files'], ['alice-private-file'])
     client.setQueryData(['profile'], { id: 'alice' })
@@ -37,14 +53,14 @@ describe('workspace cache lifecycle', () => {
   })
 
   it('clears cached data on sign-out, including before the first session event', () => {
-    render(<Providers><Probe /></Providers>)
+    render(<Providers><WorkspaceSessionCache /><Probe /></Providers>)
     client.setQueryData(['messages', 'private-channel'], ['private-message'])
     notify('SIGNED_OUT', null)
     expect(client.getQueryCache().getAll()).toHaveLength(0)
   })
 
   it('retains the same user cache during token refresh and unsubscribes on unmount', () => {
-    const { unmount } = render(<Providers><Probe /></Providers>)
+    const { unmount } = render(<Providers><WorkspaceSessionCache /><Probe /></Providers>)
     notify('INITIAL_SESSION', { user: { id: 'alice' } })
     client.setQueryData(['channels'], ['general'])
     notify('TOKEN_REFRESHED', { user: { id: 'alice' } })

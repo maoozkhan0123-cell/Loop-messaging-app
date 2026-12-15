@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import { LocalAuthProvider } from '@/contexts/LocalAuthProvider'
 import { Providers } from '@/components/Providers'
 import { Toaster } from '@/components/ui/Toaster'
 import { ConfirmDialogHost } from '@/components/ui/ConfirmDialog'
@@ -22,7 +23,7 @@ export default function RootLayout({
       <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} /></head>
       <body suppressHydrationWarning>
         <Providers>
-          <Toaster>{children}</Toaster>
+          <LocalAuthProvider><Toaster>{children}</Toaster></LocalAuthProvider>
           {/* In-app confirm dialogs for every page (replaces the browser's confirm popup). */}
           <ConfirmDialogHost />
         </Providers>

@@ -62,7 +62,8 @@ html, body {
   padding: 0;
 }
 
-:root {
+:root,
+.auth-page {
   --app-bg: #f6f7f9;
   --surface: #ffffff;
   --surface-raised: #ffffff;
@@ -128,6 +129,7 @@ html[data-theme='dark'] body { background: var(--app-bg); color: var(--foregroun
 /* Critical surfaces use explicit component styles so browser defaults can never
    turn controls black-on-dark while the saved theme is hydrating. */
 .auth-page {
+  color-scheme: light;
   background: var(--app-bg);
   color: var(--foreground);
 }
