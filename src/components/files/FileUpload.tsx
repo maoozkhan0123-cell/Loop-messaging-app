@@ -5,6 +5,7 @@ import { X, Upload, File, Image as ImageIcon, Loader2, AlertCircle } from 'lucid
 import { createClient } from '@/lib/supabase/client'
 import { useQueryClient } from '@tanstack/react-query'
 import { formatFileSize, isImageMime } from '@/lib/utils'
+import { MAX_MESSAGE_FILE_SIZE_BYTES, MAX_MESSAGE_FILE_SIZE_MB } from '@/lib/uploadLimits'
 
 interface FileUploadProps {
   channelId: string
@@ -39,8 +40,8 @@ export function FileUpload({ channelId, destinationLabel, files, onClose, onComp
     setSubmitError(null)
 
     try {
-      const oversized = files.find((file) => file.size > 25 * 1024 * 1024)
-      if (oversized) throw new Error(`${oversized.name} is larger than the 25 MB upload limit.`)
+      const oversized = files.find((file) => file.size > MAX_MESSAGE_FILE_SIZE_BYTES)
+      if (oversized) throw new Error(`${oversized.name} is larger than the ${MAX_MESSAGE_FILE_SIZE_MB} MB upload limit.`)
       const blockedExtensions = ['exe', 'msi', 'bat', 'cmd', 'com', 'scr', 'ps1', 'vbs', 'jar']
       const unsafe = files.find((file) => blockedExtensions.includes(file.name.split('.').pop()?.toLowerCase() ?? ''))
       if (unsafe) throw new Error(`${unsafe.name} is not an allowed file type.`)

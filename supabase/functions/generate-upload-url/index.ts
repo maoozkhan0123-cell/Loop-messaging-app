@@ -45,8 +45,8 @@ serve(async (req) => {
       })
     }
 
-    if (fileSize && Number(fileSize) > 25 * 1024 * 1024) {
-      return new Response(JSON.stringify({ error: 'Files must be 25 MB or smaller' }), {
+    if (fileSize && Number(fileSize) > 50 * 1024 * 1024) {
+      return new Response(JSON.stringify({ error: 'Files must be 50 MB or smaller' }), {
         status: 413, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }

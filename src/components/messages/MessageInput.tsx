@@ -20,12 +20,12 @@ import { usePreferences } from '@/hooks/usePreferences'
 import { appendMessage, bumpThreadReplyCount } from '@/hooks/useMessages'
 import { htmlToMarkdown, markdownToHtml } from '@/lib/richText'
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder'
+import { MAX_MESSAGE_FILE_SIZE_BYTES, MAX_MESSAGE_FILE_SIZE_MB } from '@/lib/uploadLimits'
 import { isFileDrag, useChatFileDropTarget } from './ChatFileDropZone'
 
 // About 8 lines of 14px text before the box starts scrolling.
 const MAX_INPUT_HEIGHT = 208
 
-const MAX_FILE_SIZE = 25 * 1024 * 1024 // 25 MB
 const MAX_MESSAGE_LENGTH = 10_000
 const ALLOWED_MIME_TYPES = new Set([
   // Images
@@ -189,7 +189,7 @@ function MessageComposer({ channelId, parentId, placeholder }: MessageInputProps
     const rejected: string[] = []
 
     for (const f of newFiles) {
-      if (f.size > MAX_FILE_SIZE) { rejected.push(`${f.name}: exceeds 25 MB limit`); continue }
+      if (f.size > MAX_MESSAGE_FILE_SIZE_BYTES) { rejected.push(`${f.name}: exceeds ${MAX_MESSAGE_FILE_SIZE_MB} MB limit`); continue }
       if (f.type && !ALLOWED_MIME_TYPES.has(f.type)) { rejected.push(`${f.name}: file type not allowed`); continue }
       valid.push(f)
     }
